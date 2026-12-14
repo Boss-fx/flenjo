@@ -54,7 +54,7 @@ export default async function Home() {
               <Link key={e.id} href={`/e/${e.slug}`} className="card" style={{ opacity: 0.92 }}>
                 {e.image_url
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={e.image_url} alt={`${e.title} flyer`} style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", display: "block", filter: "grayscale(.35)" }} />
+                  ? <img src={e.image_url} alt={`${e.title} flyer`} style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", display: "block", filter: "grayscale(.15)" }} />
                   : <div className="art" style={{ background: artBg(e.category, e.slug) }}>{e.category.toUpperCase()}</div>}
                 <div className="body">
                   <span className="small mut">{when(e.starts_at)} · Ended</span>
