@@ -108,6 +108,14 @@ begin
   end loop;
 end $$;
 
+
+-- Make sure the server (service role) can use everything, whatever the project's Data API defaults are.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+grant select on events, ticket_types to anon, authenticated;
+
 -- Private bucket for payment receipts.
 insert into storage.buckets (id, name, public) values ('receipts', 'receipts', false)
 on conflict (id) do nothing;
