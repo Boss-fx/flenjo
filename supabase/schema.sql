@@ -12,8 +12,11 @@ create table if not exists events (
   category text not null default 'Music',
   starts_at timestamptz not null,
   published boolean not null default true,
+  image_url text,
   created_at timestamptz not null default now()
 );
+
+alter table events add column if not exists image_url text;
 
 create table if not exists ticket_types (
   id uuid primary key default gen_random_uuid(),

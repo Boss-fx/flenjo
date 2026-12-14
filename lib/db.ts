@@ -10,7 +10,7 @@ export function db(): SupabaseClient {
 }
 
 export type TicketType = { id: string; event_id: string; name: string; price: number; quantity: number; sold: number; sort: number };
-export type EventRow = { id: string; slug: string; title: string; description: string; venue: string; city: string; category: string; starts_at: string; published: boolean };
+export type EventRow = { id: string; slug: string; title: string; description: string; venue: string; city: string; category: string; starts_at: string; published: boolean; image_url: string | null };
 export type OrderItem = { ticket_type_id: string; name: string; price: number; qty: number };
 export type OrderRow = {
   id: string; ref: string; view_token: string; event_id: string; buyer_name: string; email: string; phone: string;

@@ -22,6 +22,7 @@ export async function POST(req: Request) {
   const slug = `${slugify(title)}-${randomCode(4).toLowerCase()}`;
   const { data: ev, error } = await s.from("events").insert({
     slug, title, venue, city, description: String(b?.description || ""), category: CATS.includes(b?.category) ? b.category : "Music", starts_at: startsAt.toISOString(),
+    image_url: /^(https:\/\/|\/)/.test(String(b?.image_url || "")) ? String(b.image_url) : null,
   }).select("id, slug").single();
   if (error || !ev) return NextResponse.json({ error: error?.message || "Failed" }, { status: 500 });
   const { error: e2 } = await s.from("ticket_types").insert(tiers.map((t, i) => ({ ...t, event_id: ev.id, sort: i })));

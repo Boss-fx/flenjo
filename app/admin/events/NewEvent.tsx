@@ -20,6 +20,7 @@ export default function NewEvent() {
       <h2 style={{ fontSize: 24 }}>Create an event</h2>
       <label>Title<input name="title" required /></label>
       <label>Description<textarea name="description" rows={4} /></label>
+      <label>Flyer image link (optional, https://…)<input name="image_url" type="url" placeholder="https://…/flyer.jpg" /></label>
       <div className="row"><label style={{ flex: 1 }}>Venue<input name="venue" required /></label><label style={{ flex: 1 }}>City<input name="city" required defaultValue="Lagos" /></label></div>
       <div className="row"><label style={{ flex: 1 }}>Date<input name="date" type="date" required /></label><label style={{ flex: 1 }}>Start time (WAT)<input name="time" type="time" defaultValue="19:00" /></label>
         <label style={{ flex: 1 }}>Category<select name="category">{CATS.map((c) => <option key={c}>{c}</option>)}</select></label></div>

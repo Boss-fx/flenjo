@@ -26,7 +26,10 @@ export default async function Home() {
               const prices = e.ticket_types.filter((t) => t.quantity > t.sold).map((t) => t.price);
               return (
                 <Link key={e.id} href={`/e/${e.slug}`} className="card">
-                  <div className="art" style={{ background: artBg(e.category, e.slug) }}>{e.category.toUpperCase()}</div>
+                  {e.image_url
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={e.image_url} alt={`${e.title} flyer`} style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", display: "block" }} />
+                    : <div className="art" style={{ background: artBg(e.category, e.slug) }}>{e.category.toUpperCase()}</div>}
                   <div className="body">
                     <span className="small mut">{when(e.starts_at)}</span>
                     <h3 style={{ fontSize: 20 }}>{e.title}</h3>
