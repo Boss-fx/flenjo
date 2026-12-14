@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 /** Quick status check: is the database reachable with the server key? Never returns secrets. */
 export async function GET() {
   const checks: Record<string, string> = {};
-  for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "BANK_ACCOUNT_NUMBER", "ADMIN_PASSWORD", "SESSION_SECRET", "BREVO_API_KEY"]) {
+  for (const k of ["SUPABASE_URL", "SITE_URL", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "BANK_ACCOUNT_NUMBER", "ADMIN_PASSWORD", "SESSION_SECRET", "BREVO_API_KEY"]) {
     const v = process.env[k];
     checks[k] = !v ? "missing" : v !== v.trim() ? "has spaces around it" : "set";
   }

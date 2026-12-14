@@ -29,8 +29,8 @@ Without Brevo the app still works; you send tickets with the WhatsApp button ins
 ### 3. Deploy on Vercel
 1. Push this folder to GitHub, then **Add New → Project** at https://vercel.com and import the repo.
 2. Add the environment variables from `.env.example` (Settings → Environment Variables):
-   - `NEXT_PUBLIC_SITE_URL` — your final address, e.g. `https://flenjo.ng`
-   - `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   - `SITE_URL` — your final address, e.g. `https://flenjo.ng`
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
    - `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`
    - `FEE_PERCENT`, `FEE_FLAT_NAIRA`, `HOLD_MINUTES`
    - `ADMIN_PASSWORD` (strong!), `SESSION_SECRET` (any long random string)
