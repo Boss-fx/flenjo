@@ -6,9 +6,10 @@ import { artBg } from "./art";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { data: events } = await db().from("events").select("*, ticket_types(*)").eq("published", true)
+  const { data: events, error } = await db().from("events").select("*, ticket_types(*)").eq("published", true)
     .gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at")
     .returns<(EventRow & { ticket_types: TicketType[] })[]>();
+  if (error) console.error("home: events query failed:", error.message);
   return (
     <main>
       <section className="hero band"><div className="wrap">
