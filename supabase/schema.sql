@@ -17,6 +17,7 @@ create table if not exists events (
 );
 
 alter table events add column if not exists image_url text;
+alter table events add column if not exists source_url text;
 
 create table if not exists ticket_types (
   id uuid primary key default gen_random_uuid(),

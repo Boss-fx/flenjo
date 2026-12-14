@@ -4,6 +4,7 @@ import { config } from "@/lib/config";
 import { when } from "@/lib/util";
 import { artBg } from "../../art";
 import Checkout from "./Checkout";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <h1 style={{ fontSize: "clamp(30px,4vw,44px)" }}>{e.title}</h1>
         <p className="mut">{when(e.starts_at)} · {e.venue}, {e.city}</p>
         <p style={{ whiteSpace: "pre-line" }}>{e.description}</p>
-        <Checkout eventId={e.id} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} />
+        {new Date(e.starts_at).getTime() < Date.now() - 6 * 3600e3 ? (
+          <div className="panel" style={{ marginTop: 24 }}>
+            <b>This event has ended.</b>
+            <p className="mut" style={{ margin: "6px 0 0" }}>Flenjo didn&apos;t sell tickets for this one.{e.source_url && /^https:\/\//.test(e.source_url) && <> Read about it: <a href={e.source_url} target="_blank" rel="noreferrer">original report</a>.</>}</p>
+            <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
+          </div>
+        ) : (
+          <Checkout eventId={e.id} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} />
+        )}
       </div></section>
     </main>
   );
