@@ -8,7 +8,7 @@ export async function GET() {
   const checks: Record<string, string> = {};
   for (const k of ["SUPABASE_URL", "SITE_URL", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "BANK_ACCOUNT_NUMBER", "ADMIN_PASSWORD", "SESSION_SECRET", "BREVO_API_KEY"]) {
     const v = process.env[k];
-    checks[k] = !v ? "missing" : v !== v.trim() ? "has spaces around it" : "set";
+    checks[k] = !v ? "missing" : /[\s\u2028\u2029\u200B-\u200D\uFEFF]/.test(v) ? "set (stray characters removed automatically)" : "set";
   }
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   checks.key_type = key.startsWith("sb_secret_") ? "secret key" : key.startsWith("sb_publishable_") ? "PUBLISHABLE key (wrong one)" : key.startsWith("eyJ") ? "legacy JWT key" : "unknown format";
