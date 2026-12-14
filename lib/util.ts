@@ -1,0 +1,28 @@
+import crypto from "node:crypto";
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid misreading
+export function randomCode(len: number): string {
+  const bytes = crypto.randomBytes(len);
+  let s = "";
+  for (let i = 0; i < len; i++) s += ALPHA[bytes[i] % ALPHA.length];
+  return s;
+}
+export const orderRef = () => "FJ-" + randomCode(6);
+export const ticketCode = () => randomCode(12);
+export const viewToken = () => crypto.randomBytes(18).toString("base64url");
+export const naira = (n: number) => (n === 0 ? "Free" : "₦" + n.toLocaleString("en-NG"));
+export const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
+export function slugify(s: string) {
+  return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "event";
+}
+export function fees(subtotal: number, qty: number, percent: number, flat: number) {
+  if (subtotal === 0) return 0;
+  return Math.round((subtotal * percent) / 100 + flat * qty);
+}
+/** Turn a Nigerian phone number into wa.me format (234...). */
+export function waNumber(phone: string) {
+  const d = phone.replace(/\D/g, "");
+  if (d.startsWith("234")) return d;
+  if (d.startsWith("0")) return "234" + d.slice(1);
+  return d;
+}

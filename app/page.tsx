@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { db, EventRow, TicketType } from "@/lib/db";
+import { naira, when } from "@/lib/util";
+import { artBg } from "./art";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { data: events } = await db().from("events").select("*, ticket_types(*)").eq("published", true)
+    .gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at")
+    .returns<(EventRow & { ticket_types: TicketType[] })[]>();
+  return (
+    <main>
+      <section className="hero band"><div className="wrap">
+        <h1>Tickets to the <em style={{ fontWeight: 500 }}>soft life</em></h1>
+        <p style={{ fontSize: 18, maxWidth: "34em", opacity: 0.9 }}>Concerts, comedy, owambes and rooftop nights. Book in seconds, pay by bank transfer, and get your QR ticket by email and WhatsApp.</p>
+        <Link href="#events" className="btn gold">See what&apos;s on</Link>
+      </div></section>
+      <section className="band" id="events"><div className="wrap">
+        <h2 style={{ fontSize: 34, marginBottom: 20 }}>Happening soon</h2>
+        {!events?.length ? <p className="mut">No events yet. Check back soon.</p> : (
+          <div className="grid">
+            {events.map((e) => {
+              const left = e.ticket_types.reduce((a, t) => a + Math.max(0, t.quantity - t.sold), 0);
+              const prices = e.ticket_types.filter((t) => t.quantity > t.sold).map((t) => t.price);
+              return (
+                <Link key={e.id} href={`/e/${e.slug}`} className="card">
+                  <div className="art" style={{ background: artBg(e.category, e.slug) }}>{e.category.toUpperCase()}</div>
+                  <div className="body">
+                    <span className="small mut">{when(e.starts_at)}</span>
+                    <h3 style={{ fontSize: 20 }}>{e.title}</h3>
+                    <span className="small mut">{e.venue}, {e.city}</span>
+                    <b style={{ marginTop: 6 }}>{left === 0 ? "Sold out" : prices.length ? "From " + naira(Math.min(...prices)) : ""}</b>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div></section>
+    </main>
+  );
+}

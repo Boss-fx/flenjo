@@ -1,0 +1,25 @@
+import "server-only";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { config } from "./config";
+
+let client: SupabaseClient | null = null;
+/** Server-only Supabase client with the service-role key. Never import this from a client component. */
+export function db(): SupabaseClient {
+  if (!client) client = createClient(config.supabaseUrl(), config.serviceKey(), { auth: { persistSession: false } });
+  return client;
+}
+
+export type TicketType = { id: string; event_id: string; name: string; price: number; quantity: number; sold: number; sort: number };
+export type EventRow = { id: string; slug: string; title: string; description: string; venue: string; city: string; category: string; starts_at: string; published: boolean };
+export type OrderItem = { ticket_type_id: string; name: string; price: number; qty: number };
+export type OrderRow = {
+  id: string; ref: string; view_token: string; event_id: string; buyer_name: string; email: string; phone: string;
+  items: OrderItem[]; subtotal: number; fee: number; total: number;
+  status: "awaiting_payment" | "paid_claimed" | "confirmed" | "rejected" | "expired";
+  receipt_path: string | null; claimed_at: string | null; decided_at: string | null; created_at: string;
+};
+export type TicketRow = { id: string; code: string; order_id: string; event_id: string; ticket_type_name: string; holder_name: string; checked_in_at: string | null };
+
+export async function expireStale() {
+  await db().rpc("expire_stale_orders", { p_minutes: config.holdMinutes() });
+}
