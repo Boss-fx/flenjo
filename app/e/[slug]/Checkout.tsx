@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { track } from "../../Measure";
 
 type T = { id: string; name: string; price: number; left: number };
 const naira = (n: number) => (n === 0 ? "Free" : "₦" + n.toLocaleString("en-NG"));
 
-export default function Checkout({ eventId, types, feePercent, feeFlat }: { eventId: string; types: T[]; feePercent: number; feeFlat: number }) {
+export default function Checkout({ eventId, eventName, types, feePercent, feeFlat }: { eventId: string; eventName: string; types: T[]; feePercent: number; feeFlat: number }) {
   const [q, setQ] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -13,7 +14,12 @@ export default function Checkout({ eventId, types, feePercent, feeFlat }: { even
   const qty = Object.values(q).reduce((a, b) => a + b, 0);
   const subtotal = types.reduce((a, t) => a + t.price * (q[t.id] || 0), 0);
   const fee = subtotal ? Math.round((subtotal * feePercent) / 100 + feeFlat * qty) : 0;
-  const bump = (t: T, d: number) => setQ((p) => ({ ...p, [t.id]: Math.max(0, Math.min(Math.min(10, t.left), (p[t.id] || 0) + d)) }));
+  const bump = (t: T, d: number) => {
+    if (d > 0 && !qty) track("add_to_cart", { currency: "NGN", value: t.price, items: [{ item_id: t.id, item_name: `${eventName} · ${t.name}`, price: t.price, quantity: 1 }] });
+    setQ((p) => ({ ...p, [t.id]: Math.max(0, Math.min(Math.min(10, t.left), (p[t.id] || 0) + d)) }));
+  };
+  const lines = () => types.filter((t) => q[t.id]).map((t) => ({ item_id: t.id, item_name: `${eventName} · ${t.name}`, price: t.price, quantity: q[t.id] }));
+  useEffect(() => { track("view_item", { currency: "NGN", items: [{ item_id: eventId, item_name: eventName }] }); }, [eventId, eventName]);
 
   async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -26,7 +32,8 @@ export default function Checkout({ eventId, types, feePercent, feeFlat }: { even
     });
     const j = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) { setErr(j.error || "Something went wrong. Please try again."); return; }
+    if (!res.ok) { setErr(j.error || "Something went wrong. Please try again."); track("checkout_error", { event_name: eventName }); return; }
+    track("begin_checkout", { currency: "NGN", value: subtotal + fee, items: lines() });
     router.push(`/order/${j.ref}?t=${j.token}`);
   }
 
