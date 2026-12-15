@@ -59,7 +59,7 @@ export default function Checkout({ eventId, eventName, types, feePercent, feeFla
         </div>
         {err && <p className="err">{err}</p>}
         <button className="btn" disabled={busy} style={{ minHeight: 54 }}>{busy ? "Holding your tickets…" : "Continue to bank transfer"}</button>
-        <p className="small mut">Next you&apos;ll see the account to pay into. Your tickets are held while you transfer.</p>
+        <p className="small mut">Next you&apos;ll see the account to pay into. Your tickets are held while you transfer. By continuing you agree to our <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.</p>
       </>)}
     </form>
   );
