@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { track } from "../../Measure";
 
 type Bank = { bank: string; name: string; number: string };
 const naira = (n: number) => "₦" + n.toLocaleString("en-NG");
@@ -35,7 +36,9 @@ export default function PayPanel({ refCode, token, total, bank, claimed, hasRece
     const res = await fetch(`/api/orders/${refCode}/paid`, { method: "POST", body: f });
     const j = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) setErr(j.error || "Something went wrong."); else router.refresh();
+    if (!res.ok) { setErr(j.error || "Something went wrong."); return; }
+    if (!claimed) track("add_payment_info", { currency: "NGN", value: total, payment_type: "bank_transfer", transaction_id: refCode });
+    router.refresh();
   }
 
   return (
