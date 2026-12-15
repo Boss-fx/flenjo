@@ -5,6 +5,7 @@ import { config } from "@/lib/config";
 import { naira, when } from "@/lib/util";
 import PayPanel from "./PayPanel";
 import AutoRefresh from "./AutoRefresh";
+import TrackPurchase from "./TrackPurchase";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
@@ -29,6 +30,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <main className="band"><div className="wrap" style={{ maxWidth: 640, display: "grid", gap: 16 }}>
       {open && <AutoRefresh seconds={20} />}
+      {o.status === "confirmed" && <TrackPurchase refCode={o.ref} value={o.total} items={o.items.map((i) => ({ item_name: `${e?.title ?? "Event"} · ${i.name}`, price: i.price, quantity: i.qty }))} />}
       <div><span className={`pill ${o.status}`}>{LABEL[o.status]}</span></div>
       <h1 style={{ fontSize: 32 }}>{e?.title}</h1>
       <p className="mut" style={{ margin: 0 }}>{e && when(e.starts_at)} · {e?.venue}, {e?.city}</p>
