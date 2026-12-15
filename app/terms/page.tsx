@@ -22,7 +22,7 @@ export default function Terms() {
       <p>Flenjo is a ticketing service. We list events run by independent organisers and sell tickets for them. The organiser named on each event page is responsible for the event itself: the venue, line-up, timing, safety, age limits and house rules. Flenjo is responsible for selling your ticket, confirming your payment and delivering your QR ticket.</p>
 
       <h2>2. Prices and service fee</h2>
-      <p>Ticket prices are set by the organiser and shown in Naira. Each order also carries a service fee of {pct}% of the ticket subtotal plus {naira(flat)} per ticket. The full total is shown before you continue to payment, and that total is what you pay.</p>
+      <p>Ticket prices are set by the organiser and shown in Naira. Each order also carries a service fee of {pct}% of the ticket subtotal plus {naira(flat)} per ticket. {config.bundlePercent() > 0 && <> When one order includes {config.bundleMinQty()} or more tickets, you get {config.bundlePercent()}% off the ticket subtotal, and the service fee is worked out on the discounted amount.</>} The full total is shown before you continue to payment, and that total is what you pay.</p>
 
       <h2>3. Paying by bank transfer</h2>
       <ul>
