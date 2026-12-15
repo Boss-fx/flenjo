@@ -14,7 +14,7 @@ export default async function Admin() {
   const { data: orders } = await s.from("orders").select("*").in("status", ["paid_claimed", "awaiting_payment"])
     .order("claimed_at", { ascending: true, nullsFirst: false }).order("created_at").returns<OrderRow[]>();
   const { data: recent } = await s.from("orders").select("*").in("status", ["confirmed", "rejected"]).order("decided_at", { ascending: false }).limit(15).returns<OrderRow[]>();
-  const ids = [...new Set([...(orders || []), ...(recent || [])].map((o) => o.event_id))];
+  const ids = [...new Set([...(orders || []), ...(recent || [])].flatMap((o) => [o.event_id, ...o.items.map((i) => i.event_id).filter((x): x is string => !!x)]))];
   const { data: events } = ids.length ? await s.from("events").select("id,title").in("id", ids).returns<Pick<EventRow, "id" | "title">[]>() : { data: [] };
   const title = (id: string) => events?.find((e) => e.id === id)?.title || "";
   const receipts: Record<string, string> = {};
@@ -36,7 +36,7 @@ export default async function Admin() {
               <span className={`pill ${o.status}`}>{o.status === "paid_claimed" ? "Buyer says paid" : "Not marked paid yet"}</span>
             </div>
             <div>{o.buyer_name} · {o.phone} · {o.email}</div>
-            <div className="small mut">{title(o.event_id)} · {o.items.map((i) => `${i.qty} × ${i.name}`).join(", ")} · ordered {when(o.created_at)}</div>
+            <div className="small mut">{o.items.map((i) => `${i.qty} × ${i.name} (${title(i.event_id || o.event_id)})`).join(", ")} · ordered {when(o.created_at)}</div>
             <div className="row">
               {receipts[o.ref] ? <a className="btn ghost" href={receipts[o.ref]} target="_blank" rel="noreferrer">View receipt</a> : <span className="small mut">No receipt uploaded</span>}
               <Decide refCode={o.ref} phone={o.phone} name={o.buyer_name} />
@@ -47,7 +47,7 @@ export default async function Admin() {
       <h2 style={{ fontSize: 22, margin: "32px 0 10px" }}>Recently handled</h2>
       <div className="panel" style={{ display: "grid", gap: 6 }}>
         {!recent?.length ? <span className="mut">None yet.</span> : recent.map((o) => (
-          <div key={o.ref} className="row between small"><span><b style={{ fontFamily: "monospace" }}>{o.ref}</b> · {o.buyer_name} · {title(o.event_id)}</span><span>{naira(o.total)} <span className={`pill ${o.status}`}>{o.status}</span></span></div>
+          <div key={o.ref} className="row between small"><span><b style={{ fontFamily: "monospace" }}>{o.ref}</b> · {o.buyer_name} · {[...new Set(o.items.map((i) => title(i.event_id || o.event_id)))].join(" + ")}</span><span>{naira(o.total)} <span className={`pill ${o.status}`}>{o.status}</span></span></div>
         ))}
       </div>
     </div></main>
