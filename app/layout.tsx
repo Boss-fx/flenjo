@@ -35,7 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="band"><div className="wrap row between">
           <div><Logo light /><div className="small">Tickets to the soft life.</div></div>
-          <div className="small">© {new Date().getFullYear()} Flenjo</div>
+          <div className="small" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+            <Link href="/terms" style={{ color: "inherit" }}>Terms</Link>
+            <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
+            <span>© {new Date().getFullYear()} Flenjo</span>
+          </div>
         </div></footer>
         <Measure />
       </body>
