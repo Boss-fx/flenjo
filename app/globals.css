@@ -41,3 +41,5 @@ footer{background:var(--plum);color:var(--blush);margin-top:40px}
 .legal p,.legal li{line-height:1.65}
 .legal li{margin:6px 0}
 .legal a{text-decoration:underline}
+#events{scroll-margin-top:72px}
+html{scroll-behavior:smooth}
