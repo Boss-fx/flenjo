@@ -32,7 +32,8 @@ export default async function Home() {
                   {e.image_url
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={e.image_url} alt={`${e.title} flyer`} style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", display: "block" }} />
-                    : <div className="art" style={{ background: artBg(e.category, e.slug) }}>{e.category.toUpperCase()}</div>}
+                    // eslint-disable-next-line @next/next/no-img-element
+                    : <img src={`/e/${e.slug}/cover`} alt={`${e.title} cover`} loading="lazy" style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", display: "block" }} />}
                   <div className="body">
                     <span className="small mut">{when(e.starts_at)}</span>
                     <h3 style={{ fontSize: 20 }}>{e.title}</h3>
