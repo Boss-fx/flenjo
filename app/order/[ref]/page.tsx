@@ -25,6 +25,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { data: tickets } = o.status === "confirmed" ? await s.from("tickets").select("*").eq("order_id", o.id).returns<TicketRow[]>() : { data: [] as TicketRow[] };
   const qrs = await Promise.all((tickets || []).map((x) => QRCode.toDataURL(`${config.siteUrl()}/t/${x.code}`, { width: 440, margin: 1 })));
   const open = o.status === "awaiting_payment" || o.status === "paid_claimed";
+  const bundleOff = o.items.reduce((a, i) => a + i.price * i.qty, 0) - o.subtotal;
   const holdEnds = new Date(new Date(o.created_at).getTime() + config.holdMinutes() * 60e3).toISOString();
 
   return (
@@ -36,6 +37,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <p className="mut" style={{ margin: 0 }}>{e && when(e.starts_at)} · {e?.venue}, {e?.city}</p>
       <div className="panel">
         {o.items.map((i) => <div key={i.ticket_type_id} className="row between"><span>{i.qty} × {i.name}</span><span>{naira(i.price * i.qty)}</span></div>)}
+        {bundleOff > 0 && <div className="row between" style={{ color: "var(--ok)" }}><span>Bundle discount</span><span>−{naira(bundleOff)}</span></div>}
         <div className="row between mut"><span>Service fee</span><span>{naira(o.fee)}</span></div>
         <div className="row between" style={{ fontSize: 20, marginTop: 6 }}><b>Total</b><b>{naira(o.total)}</b></div>
         <div className="small mut" style={{ marginTop: 6 }}>Order {o.ref} · {o.email}</div>
