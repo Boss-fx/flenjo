@@ -3,7 +3,7 @@ import { db, EventRow, TicketType } from "@/lib/db";
 import { config } from "@/lib/config";
 import { when } from "@/lib/util";
 import { artBg } from "../../art";
-import Checkout from "./Checkout";
+import Checkout, { type Extra } from "./Checkout";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +26,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const { data: e } = await db().from("events").select("*, ticket_types(*)").eq("slug", slug).eq("published", true)
     .maybeSingle<EventRow & { ticket_types: TicketType[] }>();
   if (!e) notFound();
-  const types = [...e.ticket_types].sort((a, b) => a.sort - b.sort)
-    .map((t) => ({ id: t.id, name: t.name, price: t.price, left: Math.max(0, t.quantity - t.sold) }));
+  const tier = (t: TicketType) => ({ id: t.id, name: t.name, price: t.price, left: Math.max(0, t.quantity - t.sold) });
+  const types = [...e.ticket_types].sort((a, b) => a.sort - b.sort).map(tier);
+  // Other upcoming events a buyer can add to the same payment for the multi-event deal.
+  const { data: others } = await db().from("events").select("*, ticket_types(*)").eq("published", true).neq("id", e.id)
+    .gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at").limit(6)
+    .returns<(EventRow & { ticket_types: TicketType[] })[]>();
+  const extras: Extra[] = (others || []).map((x) => ({ id: x.id, title: x.title, when: `${when(x.starts_at)} · ${x.city}`, types: [...x.ticket_types].sort((a, b) => a.sort - b.sort).map(tier) }))
+    .filter((x) => x.types.some((t) => t.left > 0));
   return (
     <main>
       {e.image_url ? (
@@ -48,7 +54,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
           </div>
         ) : (
-          <Checkout eventId={e.id} eventName={e.title} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} />
+          <Checkout eventId={e.id} eventName={e.title} types={types} extras={extras} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} multiEventPercent={config.multiEventPercent()} />
         )}
       </div></section>
     </main>
