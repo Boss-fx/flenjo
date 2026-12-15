@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { db, EventRow, TicketType } from "@/lib/db";
 import { config } from "@/lib/config";
 import { when } from "@/lib/util";
-import { artBg } from "../../art";
 import Checkout, { type Extra } from "./Checkout";
 import Link from "next/link";
 
@@ -16,8 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${e.title} · Flenjo`, description,
     alternates: { canonical: `/e/${slug}` },
-    openGraph: { type: "website", siteName: "Flenjo", url: `/e/${slug}`, title: e.title, description, images: [e.image_url || "/icon.png"] },
-    twitter: { card: e.image_url ? "summary_large_image" : "summary", title: e.title, description },
+    openGraph: { type: "website", siteName: "Flenjo", url: `/e/${slug}`, title: e.title, description, images: [e.image_url || `/e/${slug}/cover?f=og`] },
+    twitter: { card: "summary_large_image", title: e.title, description },
   };
 }
 
@@ -36,12 +35,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     .filter((x) => x.types.some((t) => t.left > 0));
   return (
     <main>
-      {e.image_url ? (
-        <div style={{ background: "var(--plum)", display: "flex", justifyContent: "center", padding: "24px 16px" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={e.image_url} alt={`${e.title} flyer`} style={{ maxWidth: "min(520px, 100%)", width: "100%", borderRadius: 16, display: "block" }} />
-        </div>
-      ) : <div style={{ height: 220, background: artBg(e.category, e.slug) }} />}
+      <div style={{ background: "var(--plum)", display: "flex", justifyContent: "center", padding: "24px 16px" }}>
+        {/* Organiser's flyer when there is one, otherwise the Flenjo cover (app/e/[slug]/cover). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={e.image_url || `/e/${e.slug}/cover`} alt={`${e.title} ${e.image_url ? "flyer" : "cover"}`} width={1080} height={1350} style={{ maxWidth: "min(520px, 100%)", width: "100%", height: "auto", borderRadius: 16, display: "block" }} />
+      </div>
       <section className="band"><div className="wrap" style={{ maxWidth: 760 }}>
         <span className="small mut">{e.category}</span>
         <h1 style={{ fontSize: "clamp(30px,4vw,44px)" }}>{e.title}</h1>
@@ -54,7 +52,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
           </div>
         ) : (
-          <Checkout eventId={e.id} eventName={e.title} types={types} extras={extras} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} multiEventPercent={config.multiEventPercent()} />
+          <Checkout eventId={e.id} eventName={e.title} types={types} extras={extras} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} multiEventPercent={config.multiEventPercent()} maxTickets={config.maxTicketsPerOrder()} />
         )}
       </div></section>
     </main>
