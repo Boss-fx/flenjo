@@ -21,6 +21,7 @@ export default async function Events() {
           <div className="panel" key={e.id}>
             <div className="row between"><div><b style={{ fontSize: 18 }}>{e.title}</b><div className="small mut">{when(e.starts_at)} · {e.venue}, {e.city}</div></div>
               <div className="row"><Link className="btn ghost" href={`/e/${e.slug}`}>View page</Link><Toggle id={e.id} published={e.published} /></div></div>
+            {e.published && <div className="small" style={{ marginTop: 8 }}>Flenjo cover: <a href={`/e/${e.slug}/cover`} target="_blank" rel="noreferrer">flyer size (1080×1350)</a> · <a href={`/e/${e.slug}/cover?f=og`} target="_blank" rel="noreferrer">share size (1200×630)</a>{e.image_url ? " · the page shows the organiser's flyer" : ""}</div>}
             <div className="small" style={{ marginTop: 8 }}>{e.ticket_types.map((t) => `${t.name} ${naira(t.price)}: ${t.sold}/${t.quantity} sold or held`).join(" · ")}</div>
           </div>
         ))}
