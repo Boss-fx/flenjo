@@ -37,6 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="band"><div className="wrap row between">
           <div><Logo light /><div className="small">Tickets to the soft life.</div></div>
           <div className="small" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+            <Link href="/partner" style={{ color: "inherit" }}>List your event</Link>
+            <Link href="/tickets" style={{ color: "inherit" }}>Find my tickets</Link>
             <Link href="/terms" style={{ color: "inherit" }}>Terms</Link>
             <Link href="/privacy" style={{ color: "inherit" }}>Privacy</Link>
             <span>© {new Date().getFullYear()} Flenjo</span>
