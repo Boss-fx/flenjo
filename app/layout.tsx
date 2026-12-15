@@ -6,13 +6,22 @@ import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
 import Link from "next/link";
 import Logo from "./Logo";
+import Measure from "./Measure";
+import { config } from "@/lib/config";
 import "./globals.css";
 
 
+const TITLE = "Flenjo — Tickets to the soft life";
+const DESCRIPTION = "Concerts, comedy, owambes and rooftop nights. Book in seconds, pay by transfer, get your QR ticket.";
+
 export const metadata: Metadata = {
-  title: "Flenjo — Tickets to the soft life",
-  description: "Concerts, comedy, owambes and rooftop nights. Book in seconds, pay by transfer, get your QR ticket.",
+  metadataBase: new URL(config.siteUrl()),
+  title: TITLE,
+  description: DESCRIPTION,
   icons: { icon: "/icon.png" },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Flenjo", locale: "en_NG", url: "/", title: TITLE, description: DESCRIPTION, images: ["/icon.png"] },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div><Logo light /><div className="small">Tickets to the soft life.</div></div>
           <div className="small">© {new Date().getFullYear()} Flenjo</div>
         </div></footer>
+        <Measure />
       </body>
     </html>
   );
