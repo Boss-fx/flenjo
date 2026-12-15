@@ -37,3 +37,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .err{color:var(--bad);font-weight:600}
 footer{background:var(--plum);color:var(--blush);margin-top:40px}
 @media(max-width:600px){.bk{grid-template-columns:1fr auto}.bk span:first-child{grid-column:1/-1}}
+.legal h2{font-size:22px;margin:28px 0 8px}
+.legal p,.legal li{line-height:1.65}
+.legal li{margin:6px 0}
+.legal a{text-decoration:underline}
