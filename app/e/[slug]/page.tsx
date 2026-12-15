@@ -12,7 +12,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const { data: e } = await db().from("events").select("title, description, image_url").eq("slug", slug).maybeSingle<Pick<EventRow, "title" | "description" | "image_url">>();
   if (!e) return {};
-  return { title: `${e.title} · Flenjo`, description: e.description.slice(0, 160), openGraph: { title: e.title, description: e.description.slice(0, 160), images: e.image_url ? [e.image_url] : [] } };
+  const description = e.description.slice(0, 160);
+  return {
+    title: `${e.title} · Flenjo`, description,
+    alternates: { canonical: `/e/${slug}` },
+    openGraph: { type: "website", siteName: "Flenjo", url: `/e/${slug}`, title: e.title, description, images: [e.image_url || "/icon.png"] },
+    twitter: { card: e.image_url ? "summary_large_image" : "summary", title: e.title, description },
+  };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -42,7 +48,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
           </div>
         ) : (
-          <Checkout eventId={e.id} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} />
+          <Checkout eventId={e.id} eventName={e.title} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} />
         )}
       </div></section>
     </main>
