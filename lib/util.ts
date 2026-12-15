@@ -24,6 +24,18 @@ export function bundleDiscount(subtotal: number, qty: number, percent: number, m
   if (!subtotal || percent <= 0 || qty < minQty) return 0;
   return Math.round((subtotal * percent) / 100);
 }
+/**
+ * The deal for one payment: multiEventPercent off when it covers 2+ different events,
+ * otherwise bundlePercent off for minQty+ tickets. Only the better of the two applies.
+ * Keep in step with the copy in app/e/[slug]/Checkout.tsx.
+ */
+export function orderDiscount(subtotal: number, qty: number, events: number, o: { bundlePercent: number; bundleMinQty: number; multiEventPercent: number }) {
+  if (!subtotal) return { percent: 0, amount: 0 };
+  const multi = events >= 2 && o.multiEventPercent > 0 ? o.multiEventPercent : 0;
+  const bundle = qty >= o.bundleMinQty && o.bundlePercent > 0 ? o.bundlePercent : 0;
+  const percent = Math.max(multi, bundle);
+  return { percent, amount: Math.round((subtotal * percent) / 100) };
+}
 /** Turn a Nigerian phone number into wa.me format (234...). */
 export function waNumber(phone: string) {
   const d = phone.replace(/\D/g, "");
