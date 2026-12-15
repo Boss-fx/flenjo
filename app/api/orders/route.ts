@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, EventRow, OrderItem, TicketType } from "@/lib/db";
 import { config } from "@/lib/config";
-import { fees, orderRef, viewToken } from "@/lib/util";
+import { bundleDiscount, fees, orderRef, viewToken } from "@/lib/util";
 import { confirmOrder } from "@/lib/orders";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -28,7 +28,9 @@ export async function POST(req: Request) {
     items.push({ ticket_type_id: t.id, name: t.name, price: t.price, qty: w.qty });
   }
   const qty = items.reduce((a, i) => a + i.qty, 0);
-  const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
+  const gross = items.reduce((a, i) => a + i.price * i.qty, 0);
+  // Stored subtotal is after the bundle discount; the order page shows the difference from the item lines.
+  const subtotal = gross - bundleDiscount(gross, qty, config.bundlePercent(), config.bundleMinQty());
   const fee = fees(subtotal, qty, config.feePercent(), config.feeFlat());
 
   const { error: holdErr } = await s.rpc("reserve_tickets", { p_items: items });
