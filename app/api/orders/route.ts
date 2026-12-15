@@ -15,9 +15,18 @@ export async function POST(req: Request) {
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || phone.replace(/\D/g, "").length < 10) return bad("Please enter your name, a valid email and phone number.");
   const want: { ticket_type_id: string; qty: number }[] = Array.isArray(b.items) ? b.items : [];
   if (!want.length || want.length > 20 || want.some((w) => !Number.isInteger(w.qty) || w.qty < 1 || w.qty > 10)) return bad("Choose between 1 and 10 tickets per type.");
+  // Anti-hoarding: bots fill the hidden field or submit instantly; people buy at most MAX_TICKETS per order.
+  if (String(b.company || "").trim()) return bad("Could not create your order. Please try again.");
+  if (!Number.isFinite(Number(b.ms)) || Number(b.ms) < 2500) return bad("That was quick! Please check your details and tap the button again.");
+  if (want.reduce((a, w) => a + w.qty, 0) > config.maxTicketsPerOrder()) return bad(`You can buy up to ${config.maxTicketsPerOrder()} tickets in one order.`);
 
   const s = db();
   await s.rpc("expire_stale_orders", { p_minutes: config.holdMinutes() });
+  // One buyer can only hold a few unpaid orders at a time, so nobody can lock up a whole event.
+  const holding = async (col: "email" | "phone", v: string) =>
+    (await s.from("orders").select("id", { count: "exact", head: true }).eq(col, v).eq("status", "awaiting_payment")).count || 0;
+  if (Math.max(await holding("email", email), await holding("phone", phone)) >= config.maxOpenOrders())
+    return bad("You already have unpaid orders waiting. Pay for them, or wait for them to expire, before booking more. Lost the link? Use Find my tickets.", 429);
   const { data: ev } = await s.from("events").select("*").eq("id", b.eventId).eq("published", true).maybeSingle<EventRow>();
   if (!ev) return bad("This event is not available.", 404);
   // Lines may come from this event and from other upcoming events added in the same payment.
