@@ -15,6 +15,7 @@ export const config = {
   feeFlat: () => Number(process.env.FEE_FLAT_NAIRA ?? 100),
   bundlePercent: () => Number(process.env.BUNDLE_DISCOUNT_PERCENT ?? 2),
   bundleMinQty: () => Number(process.env.BUNDLE_MIN_TICKETS ?? 2),
+  multiEventPercent: () => Number(process.env.MULTI_EVENT_DISCOUNT_PERCENT ?? 5),
   holdMinutes: () => Number(process.env.HOLD_MINUTES ?? 30),
   adminPassword: () => need("ADMIN_PASSWORD"),
   sessionSecret: () => cleanKey(need("SESSION_SECRET")),
