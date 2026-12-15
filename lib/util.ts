@@ -19,6 +19,11 @@ export function fees(subtotal: number, qty: number, percent: number, flat: numbe
   if (subtotal === 0) return 0;
   return Math.round((subtotal * percent) / 100 + flat * qty);
 }
+/** Bundle discount: a percent off the ticket subtotal when one payment covers at least `minQty` tickets. */
+export function bundleDiscount(subtotal: number, qty: number, percent: number, minQty: number) {
+  if (!subtotal || percent <= 0 || qty < minQty) return 0;
+  return Math.round((subtotal * percent) / 100);
+}
 /** Turn a Nigerian phone number into wa.me format (234...). */
 export function waNumber(phone: string) {
   const d = phone.replace(/\D/g, "");
