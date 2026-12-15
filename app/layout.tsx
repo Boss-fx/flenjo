@@ -7,6 +7,7 @@ import "@fontsource/manrope/700.css";
 import Link from "next/link";
 import Logo from "./Logo";
 import Measure from "./Measure";
+import FindEvents from "./FindEvents";
 import { config } from "@/lib/config";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <nav className="top"><div className="wrap">
           <Link href="/" aria-label="Flenjo home"><Logo /></Link>
-          <Link href="/#events" className="btn ghost">Find events</Link>
+          <FindEvents />
         </div></nav>
         {children}
         <footer className="band"><div className="wrap row between">
