@@ -11,6 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const soon = Date.now() - 6 * 3600e3;
   return [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${site}/terms`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${site}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     ...(data || []).map((e) => {
       const upcoming = new Date(e.starts_at).getTime() >= soon;
       return { url: `${site}/e/${e.slug}`, changeFrequency: upcoming ? ("daily" as const) : ("yearly" as const), priority: upcoming ? 0.8 : 0.3 };
