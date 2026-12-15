@@ -21,7 +21,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const s = db();
   const { data: o } = await s.from("orders").select("*").eq("ref", ref).maybeSingle<OrderRow>();
   if (!o || o.view_token !== t) notFound();
-  const { data: e } = await s.from("events").select("*").eq("id", o.event_id).single<EventRow>();
+  const eventIds = [...new Set([o.event_id, ...o.items.map((i) => i.event_id).filter((x): x is string => !!x)])];
+  const { data: evs } = await s.from("events").select("*").in("id", eventIds).returns<EventRow[]>();
+  const all = (evs || []).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const e = all.find((x) => x.id === o.event_id) || all[0];
+  const multi = all.length > 1;
+  const evTitle = (id?: string) => all.find((x) => x.id === (id || o.event_id))?.title || "Event";
   const { data: tickets } = o.status === "confirmed" ? await s.from("tickets").select("*").eq("order_id", o.id).returns<TicketRow[]>() : { data: [] as TicketRow[] };
   const qrs = await Promise.all((tickets || []).map((x) => QRCode.toDataURL(`${config.siteUrl()}/t/${x.code}`, { width: 440, margin: 1 })));
   const open = o.status === "awaiting_payment" || o.status === "paid_claimed";
@@ -31,13 +36,18 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <main className="band"><div className="wrap" style={{ maxWidth: 640, display: "grid", gap: 16 }}>
       {open && <AutoRefresh seconds={20} />}
-      {o.status === "confirmed" && <TrackPurchase refCode={o.ref} value={o.total} items={o.items.map((i) => ({ item_name: `${e?.title ?? "Event"} · ${i.name}`, price: i.price, quantity: i.qty }))} />}
+      {o.status === "confirmed" && <TrackPurchase refCode={o.ref} value={o.total} items={o.items.map((i) => ({ item_name: `${evTitle(i.event_id)} · ${i.name}`, price: i.price, quantity: i.qty }))} />}
       <div><span className={`pill ${o.status}`}>{LABEL[o.status]}</span></div>
-      <h1 style={{ fontSize: 32 }}>{e?.title}</h1>
-      <p className="mut" style={{ margin: 0 }}>{e && when(e.starts_at)} · {e?.venue}, {e?.city}</p>
+      {multi ? (<>
+        <h1 style={{ fontSize: 32 }}>Your Flenjo bundle: {all.length} events</h1>
+        <div style={{ display: "grid", gap: 4 }}>{all.map((x) => <p key={x.id} className="mut" style={{ margin: 0 }}><b style={{ color: "var(--ink)" }}>{x.title}</b> · {when(x.starts_at)} · {x.venue}, {x.city}</p>)}</div>
+      </>) : (<>
+        <h1 style={{ fontSize: 32 }}>{e?.title}</h1>
+        <p className="mut" style={{ margin: 0 }}>{e && when(e.starts_at)} · {e?.venue}, {e?.city}</p>
+      </>)}
       <div className="panel">
-        {o.items.map((i) => <div key={i.ticket_type_id} className="row between"><span>{i.qty} × {i.name}</span><span>{naira(i.price * i.qty)}</span></div>)}
-        {bundleOff > 0 && <div className="row between" style={{ color: "var(--ok)" }}><span>Bundle discount</span><span>−{naira(bundleOff)}</span></div>}
+        {o.items.map((i) => <div key={i.ticket_type_id} className="row between"><span>{i.qty} × {i.name}{multi && <span className="mut"> · {evTitle(i.event_id)}</span>}</span><span>{naira(i.price * i.qty)}</span></div>)}
+        {bundleOff > 0 && <div className="row between" style={{ color: "var(--ok)" }}><span>{multi ? "Multi-event discount" : "Bundle discount"}</span><span>−{naira(bundleOff)}</span></div>}
         <div className="row between mut"><span>Service fee</span><span>{naira(o.fee)}</span></div>
         <div className="row between" style={{ fontSize: 20, marginTop: 6 }}><b>Total</b><b>{naira(o.total)}</b></div>
         <div className="small mut" style={{ marginTop: 6 }}>Order {o.ref} · {o.email}</div>
@@ -51,6 +61,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <div className="grid">{(tickets || []).map((x, i) => (
           <div className="pass" key={x.id}>
             <b>{x.ticket_type_name}</b>
+            {multi && <span className="small">{evTitle(x.event_id)}</span>}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qrs[i]} alt={`QR code for ticket ${x.code}`} />
             <span style={{ fontFamily: "monospace", letterSpacing: 2 }}>{x.code}</span>
