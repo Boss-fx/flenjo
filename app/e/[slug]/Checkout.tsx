@@ -7,13 +7,14 @@ type T = { id: string; name: string; price: number; left: number };
 export type Extra = { id: string; title: string; when: string; types: T[] };
 const naira = (n: number) => (n === 0 ? "Free" : "₦" + n.toLocaleString("en-NG"));
 
-export default function Checkout({ eventId, eventName, types, extras = [], feePercent, feeFlat, bundlePercent, bundleMinQty, multiEventPercent }: {
+export default function Checkout({ eventId, eventName, types, extras = [], feePercent, feeFlat, bundlePercent, bundleMinQty, multiEventPercent, maxTickets = 10 }: {
   eventId: string; eventName: string; types: T[]; extras?: Extra[]; feePercent: number; feeFlat: number;
-  bundlePercent: number; bundleMinQty: number; multiEventPercent: number;
+  bundlePercent: number; bundleMinQty: number; multiEventPercent: number; maxTickets?: number;
 }) {
   const [q, setQ] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [shownAt] = useState(() => Date.now());
   const router = useRouter();
 
   // Every ticket type on offer, with the event it belongs to.
@@ -36,6 +37,7 @@ export default function Checkout({ eventId, eventName, types, extras = [], feePe
   const extrasOpen = extras.filter((x) => x.types.some((t) => t.left > 0));
 
   const bump = (t: (typeof all)[number], d: number) => {
+    if (d > 0 && qty >= maxTickets) return;
     if (d > 0 && !q[t.id]) track("add_to_cart", { currency: "NGN", value: t.price, items: [{ item_id: t.id, item_name: `${t.eventName} · ${t.name}`, price: t.price, quantity: 1 }] });
     setQ((p) => ({ ...p, [t.id]: Math.max(0, Math.min(Math.min(10, t.left), (p[t.id] || 0) + d)) }));
   };
@@ -48,7 +50,7 @@ export default function Checkout({ eventId, eventName, types, extras = [], feePe
     const f = new FormData(ev.currentTarget);
     const res = await fetch("/api/orders", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ eventId, name: f.get("name"), email: f.get("email"), phone: f.get("phone"),
+      body: JSON.stringify({ eventId, name: f.get("name"), email: f.get("email"), phone: f.get("phone"), company: f.get("company"), ms: Date.now() - shownAt,
         items: Object.entries(q).filter(([, n]) => n > 0).map(([id, n]) => ({ ticket_type_id: id, qty: n })) }),
     });
     const j = await res.json().catch(() => ({}));
@@ -99,8 +101,11 @@ export default function Checkout({ eventId, eventName, types, extras = [], feePe
         <label>Full name<input name="name" required autoComplete="name" /></label>
         <label>Email (tickets are sent here)<input name="email" type="email" required autoComplete="email" /></label>
         <label>Phone / WhatsApp<input name="phone" type="tel" required autoComplete="tel" placeholder="0801 234 5678" /></label>
+        {/* Hidden from people; bots that fill every field get turned away. */}
+        <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
         <div className="panel">
           {eventsChosen > 1 && chosen.map((t) => <div key={t.id} className="row between small mut"><span>{q[t.id]} × {t.name} · {t.eventName}</span><span>{naira(t.price * q[t.id])}</span></div>)}
+          {qty >= maxTickets && <div className="small mut">That&apos;s the most tickets for one order ({maxTickets}).</div>}
           <div className="row between"><span>Tickets ({qty}{eventsChosen > 1 ? `, ${eventsChosen} events` : ""})</span><b>{naira(gross)}</b></div>
           {discount > 0 && <div className="row between" style={{ color: "var(--ok)" }}><span>{pct === multiPct && multiPct ? "Multi-event discount" : "Bundle discount"} ({pct}%)</span><span>−{naira(discount)}</span></div>}
           <div className="row between mut"><span>Service fee</span><span>{naira(fee)}</span></div>
