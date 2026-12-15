@@ -39,8 +39,17 @@ export async function sendTicketsEmail(order: OrderRow, events: EventRow[], tick
 
 type Attachment = { name: string; content: string };
 
+/** Wraps body HTML in the Flenjo email frame used by every message. */
+export function emailFrame(body: string) {
+  return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#2a0f1f">
+  <div style="background:#8c1d4f;color:#fbeeea;padding:22px 24px;border-radius:14px 14px 0 0"><div style="font-family:Georgia,serif;font-style:italic;font-size:28px">flenjo</div><div style="font-size:13px;opacity:.85">tickets to the soft life</div></div>
+  <div style="border:1px solid #f0dcd8;border-top:0;padding:24px;border-radius:0 0 14px 14px">${body}</div></div>`;
+}
+export { esc as escapeHtml };
+
 /** Sends one email through Resend (preferred) or Brevo (fallback). Returns false, without throwing, when neither works. */
-async function sendEmail(m: { to: string; toName: string; subject: string; html: string; attachments: Attachment[] }): Promise<boolean> {
+export async function sendEmail(m: { to: string; toName: string; subject: string; html: string; attachments?: Attachment[]; replyTo?: string }): Promise<boolean> {
+  const attachments = m.attachments || [];
   const resend = config.resendKey();
   if (resend) {
     const res = await fetch("https://api.resend.com/emails", {
@@ -49,10 +58,10 @@ async function sendEmail(m: { to: string; toName: string; subject: string; html:
       body: JSON.stringify({
         from: config.resendFrom(),
         to: [m.to],
-        reply_to: config.replyTo() || undefined,
+        reply_to: m.replyTo || config.replyTo() || undefined,
         subject: m.subject,
         html: m.html,
-        attachments: m.attachments.map((a) => ({ filename: a.name, content: a.content })),
+        attachments: attachments.length ? attachments.map((a) => ({ filename: a.name, content: a.content })) : undefined,
       }),
     }).catch((e) => { console.error("resend: request failed", e); return null; });
     if (res && !res.ok) console.error("resend: send failed", res.status, await res.text().catch(() => ""));
@@ -68,7 +77,7 @@ async function sendEmail(m: { to: string; toName: string; subject: string; html:
       to: [{ email: m.to, name: m.toName }],
       subject: m.subject,
       htmlContent: m.html,
-      attachment: m.attachments,
+      attachment: attachments.length ? attachments : undefined,
     }),
   }).catch(() => null);
   return !!res && res.ok;
