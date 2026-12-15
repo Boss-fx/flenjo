@@ -41,7 +41,9 @@ export default function Measure() {
   useEffect(() => {
     const clean = cleanPath(path);
     if (!clean || !ensureGtag()) return;
-    window.gtag!("event", "page_view", { page_path: clean, page_location: window.location.origin + clean, page_title: document.title });
+    // Next streams page metadata after the first paint, so read the title once it has been applied.
+    const id = setTimeout(() => window.gtag!("event", "page_view", { page_path: clean, page_location: window.location.origin + clean, page_title: document.title }), 600);
+    return () => clearTimeout(id);
   }, [path]);
 
   return (
