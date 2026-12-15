@@ -48,7 +48,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
           </div>
         ) : (
-          <Checkout eventId={e.id} eventName={e.title} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} />
+          <Checkout eventId={e.id} eventName={e.title} types={types} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} />
         )}
       </div></section>
     </main>
