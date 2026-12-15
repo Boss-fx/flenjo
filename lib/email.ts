@@ -6,10 +6,9 @@ import { when, naira } from "./util";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-/** Sends the tickets by email through Brevo. Returns false (without throwing) if email is not configured or fails. */
+/** Sends the tickets by email (Resend, or Brevo as a fallback). Returns false (without throwing) if email is not configured or fails. */
 export async function sendTicketsEmail(order: OrderRow, event: EventRow, tickets: TicketRow[]): Promise<boolean> {
-  const key = config.brevoKey();
-  if (!key) return false;
+  if (!config.resendKey() && !config.brevoKey()) return false;
   const site = config.siteUrl();
   const link = `${site}/order/${order.ref}?t=${order.view_token}`;
   const attachments = await Promise.all(
@@ -28,15 +27,42 @@ export async function sendTicketsEmail(order: OrderRow, event: EventRow, tickets
   <p>Your QR codes are attached, one per ticket. Show them at the door from your phone. They work without data.</p>
   <p><a href="${link}" style="display:inline-block;background:#8c1d4f;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none">View my tickets</a></p>
   <p style="font-size:12px;color:#7a5566">Order ${order.ref} · ${naira(order.total)} paid. Each QR code admits one person once.</p></div></div>`;
+  const subject = `Your tickets: ${event.title}`;
+  return sendEmail({ to: order.email, toName: order.buyer_name, subject, html, attachments });
+}
+
+type Attachment = { name: string; content: string };
+
+/** Sends one email through Resend (preferred) or Brevo (fallback). Returns false, without throwing, when neither works. */
+async function sendEmail(m: { to: string; toName: string; subject: string; html: string; attachments: Attachment[] }): Promise<boolean> {
+  const resend = config.resendKey();
+  if (resend) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: config.resendFrom(),
+        to: [m.to],
+        reply_to: config.replyTo() || undefined,
+        subject: m.subject,
+        html: m.html,
+        attachments: m.attachments.map((a) => ({ filename: a.name, content: a.content })),
+      }),
+    }).catch((e) => { console.error("resend: request failed", e); return null; });
+    if (res && !res.ok) console.error("resend: send failed", res.status, await res.text().catch(() => ""));
+    return !!res && res.ok;
+  }
+  const key = config.brevoKey();
+  if (!key) return false;
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
       sender: { email: config.emailFrom(), name: config.emailFromName() },
-      to: [{ email: order.email, name: order.buyer_name }],
-      subject: `Your tickets: ${event.title}`,
-      htmlContent: html,
-      attachment: attachments,
+      to: [{ email: m.to, name: m.toName }],
+      subject: m.subject,
+      htmlContent: m.html,
+      attachment: m.attachments,
     }),
   }).catch(() => null);
   return !!res && res.ok;
