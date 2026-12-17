@@ -41,6 +41,7 @@ export async function POST(req: Request) {
     if (!t) return bad("One of the ticket types no longer exists.");
     const e = open.get(t.event_id);
     if (!e) return bad("One of the events is no longer on sale.");
+    if (e.sales_paused) return bad(`Ticket sales for ${e.title} are paused by the host right now. Please check back soon.`, 409);
     items.push({ ticket_type_id: t.id, name: t.name, price: t.price, qty: w.qty, event_id: e.id, event_title: e.title });
   }
   if (items.length > 20) return bad("Too many ticket types in one order.");
