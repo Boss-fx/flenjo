@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { db, EventRow, TicketType } from "@/lib/db";
+import { db, EventRow, HostRow, ListingRow, TicketType } from "@/lib/db";
 import { config } from "@/lib/config";
 import { when } from "@/lib/util";
 import Checkout, { type Extra } from "./Checkout";
@@ -31,7 +31,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const { data: others } = await db().from("events").select("*, ticket_types(*)").eq("published", true).neq("id", e.id)
     .gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at").limit(6)
     .returns<(EventRow & { ticket_types: TicketType[] })[]>();
-  const extras: Extra[] = (others || []).map((x) => ({ id: x.id, title: x.title, when: `${when(x.starts_at)} · ${x.city}`, types: [...x.ticket_types].sort((a, b) => a.sort - b.sort).map(tier) }))
+  // The host's name, for events run through a Flenjo host account.
+  const { data: listing } = await db().from("listings").select("host_id").eq("event_id", e.id).eq("status", "approved").maybeSingle<Pick<ListingRow, "host_id">>();
+  const { data: host } = listing ? await db().from("hosts").select("name, brand").eq("id", listing.host_id).maybeSingle<Pick<HostRow, "name" | "brand">>() : { data: null };
+  const extras: Extra[] = (others || []).filter((x) => !x.sales_paused).map((x) => ({ id: x.id, title: x.title, when: `${when(x.starts_at)} · ${x.city}`, types: [...x.ticket_types].sort((a, b) => a.sort - b.sort).map(tier) }))
     .filter((x) => x.types.some((t) => t.left > 0));
   return (
     <main>
@@ -44,6 +47,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <span className="small mut">{e.category}</span>
         <h1 style={{ fontSize: "clamp(30px,4vw,44px)" }}>{e.title}</h1>
         <p className="mut">{when(e.starts_at)} · {e.venue}, {e.city}</p>
+        {host && <p className="small" style={{ marginTop: -6 }}>Hosted by <b>{host.brand || host.name}</b> · tickets sold and checked by Flenjo</p>}
         <p style={{ whiteSpace: "pre-line" }}>{e.description}</p>
         {new Date(e.starts_at).getTime() < Date.now() - 6 * 3600e3 ? (
           <div className="panel" style={{ marginTop: 24 }}>
@@ -51,6 +55,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <p className="mut" style={{ margin: "6px 0 0" }}>Flenjo didn&apos;t sell tickets for this one.{e.source_url && /^https:\/\//.test(e.source_url) && <> Read about it: <a href={e.source_url} target="_blank" rel="noreferrer">original report</a>.</>}</p>
             <Link className="btn" href="/#events" style={{ marginTop: 14 }}>See upcoming events</Link>
           </div>
+        ) : e.sales_paused ? (
+          <div className="panel" style={{ marginTop: 24 }}><b>Ticket sales are paused.</b><p className="mut" style={{ margin: "6px 0 0" }}>The host has paused sales for now. Check back soon.</p></div>
         ) : (
           <Checkout eventId={e.id} eventName={e.title} types={types} extras={extras} feePercent={config.feePercent()} feeFlat={config.feeFlat()} bundlePercent={config.bundlePercent()} bundleMinQty={config.bundleMinQty()} multiEventPercent={config.multiEventPercent()} maxTickets={config.maxTicketsPerOrder()} />
         )}
