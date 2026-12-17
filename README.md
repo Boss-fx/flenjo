@@ -15,9 +15,15 @@ Built with Next.js (App Router), Supabase (database and receipt storage) and Res
 - QR tickets by email (one QR per ticket) and on the private order page.
 - **Find my tickets** (`/tickets`): a buyer enters their email and gets their order links again.
 
+**For hosts** (`/host`)
+- Host sub-accounts with emailed one-tap sign-in (no passwords) and a default payout account.
+- **Request a checkout**: event details, ticket types, flyer upload and the bank account Flenjo pays that event's ticket sales into. Events go live when the team approves them.
+- Event dashboard: checkout link and covers to share, live ticket sales, orders, payout due, the guest list (download as a spreadsheet file), pause/resume sales, edit description and flyer, and a door scanner that only admits that event's tickets.
+- Buyers still pay Flenjo's account and the team still confirms every payment; the service fee is Flenjo's and ticket sales are paid out to the host.
+
 **For the Flenjo team**
 - `/admin`: confirm or reject bank transfers (with receipt previews), WhatsApp button to send the ticket link.
-- `/admin/events`: create events and ticket types, hide/show events, download each event's Flenjo cover.
+- `/admin/events`: review host checkout requests (approve or decline, with a note emailed to the host), see each host's payout account and what's due, record payouts sent, create events, hide/show events and download covers.
 - `/admin/scan`: phone door scanner; each QR checks in once.
 - `/partner`: "List your event" page for organisers; enquiries are emailed to the team with the organiser as reply-to.
 
