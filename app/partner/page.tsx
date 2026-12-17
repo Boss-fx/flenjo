@@ -14,11 +14,12 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["Tell us about your event", "Send the form below or message us on WhatsApp. We agree the ticket types, prices and payout schedule with you before anything goes on sale."],
-  ["We build your event page", "Use your own flyer, or we generate a Flenjo cover with your title, date and venue, sized for the event page, Instagram and link previews."],
+  ["Create your host account", "Free, with no password: we email you a sign-in link. Add the bank account you want your ticket sales paid into."],
+  ["Request a checkout", "Add your event, ticket types and flyer. We review it, usually within a day, and your checkout page goes live. No flyer? We make you a Flenjo cover sized for the event page, Instagram and link previews."],
   ["Buyers pay by bank transfer", "No card needed. Tickets are held while the buyer transfers; each payment is checked against the bank alert before tickets are issued."],
   ["Guests get QR tickets", "Confirmed buyers get their QR tickets by email, and can find them again any time with Find my tickets."],
-  ["Scan at the door", "Your team checks guests in with any phone. Each QR code works once, so copied tickets are stopped at the gate."],
+  ["Run it from your dashboard", "Track sales live, see your crowd, pause sales, update your flyer, and scan guests in at the door with any phone. Each QR code works once."],
+  ["Get paid", "We pay your ticket sales into your chosen account after the event, or as agreed with you."],
 ];
 
 export default async function Partner() {
@@ -32,7 +33,7 @@ export default async function Partner() {
         <span className="small" style={{ letterSpacing: 2, opacity: 0.85 }}>FOR ORGANISERS</span>
         <h1>List your event on <em style={{ fontWeight: 500 }}>Flenjo</em></h1>
         <p style={{ fontSize: 18, maxWidth: "36em", opacity: 0.9 }}>Concerts, parties, comedy, owambes and rooftop nights. We sell your tickets, check every payment and get guests through the door fast.</p>
-        <div className="row"><a href="#apply" className="btn gold">Partner with us</a>{wa && <a className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }} href={`https://wa.me/${wa}?text=${encodeURIComponent("Hi Flenjo, I'd like to sell tickets for my event.")}`}>Chat on WhatsApp</a>}</div>
+        <div className="row"><Link href="/host?new=1" className="btn gold">Create host account</Link><Link href="/host" className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }}>Host sign in</Link>{wa && <a className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }} href={`https://wa.me/${wa}?text=${encodeURIComponent("Hi Flenjo, I'd like to sell tickets for my event.")}`}>Chat on WhatsApp</a>}</div>
       </div></section>
 
       <section className="band"><div className="wrap" style={{ display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
@@ -53,15 +54,15 @@ export default async function Partner() {
           ) : <p className="mut">Every event without a flyer gets a Flenjo cover with its title, date, venue and starting price.</p>}
           <div className="panel">
             <b>What buyers pay</b>
-            <p className="mut" style={{ margin: "6px 0 0" }}>Your ticket price, plus a service fee of {config.feePercent()}% + {naira(config.feeFlat())} per ticket that the buyer pays at checkout.</p>
+            <p className="mut" style={{ margin: "6px 0 0" }}>Your ticket price, plus a service fee of {config.feePercent()}% + {naira(config.feeFlat())} per ticket that the buyer pays at checkout. Your ticket sales are yours; the service fee is how Flenjo is paid.</p>
             {config.multiEventPercent() > 0 && <p className="mut" style={{ margin: "8px 0 0" }}>Buyers who add another upcoming event to the same payment get {config.multiEventPercent()}% off, so fans of other Flenjo events discover yours.</p>}
           </div>
         </div>
       </div></section>
 
       <section className="band" id="apply" style={{ background: "var(--soft)", scrollMarginTop: 72 }}><div className="wrap" style={{ maxWidth: 640, display: "block" }}>
-        <h2 style={{ fontSize: 30 }}>Partner with Flenjo</h2>
-        <p className="mut">Tell us about your event and we&apos;ll get back to you, usually within a day.</p>
+        <h2 style={{ fontSize: 30 }}>Questions first?</h2>
+        <p className="mut">Ready to go? <Link href="/host?new=1">Create your host account</Link> and request a checkout. Want to talk it through, or need help with a big event? Send us a message and we&apos;ll get back to you, usually within a day.</p>
         <PartnerForm />
         <p className="small mut" style={{ marginTop: 16 }}>By sending this you agree we can contact you about your event. See our <Link href="/privacy">Privacy Policy</Link>.</p>
       </div></section>
