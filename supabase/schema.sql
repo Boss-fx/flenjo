@@ -131,3 +131,44 @@ on conflict (slug) do nothing;
 insert into ticket_types (event_id, name, price, quantity, sort)
 select id, t.name, t.price, t.qty, t.sort from events, (values ('Regular', 5000, 200, 1), ('VIP', 15000, 40, 2)) as t(name, price, qty, sort)
 where slug = 'flenjo-launch-party' and not exists (select 1 from ticket_types tt where tt.event_id = events.id);
+
+-- ── Host sub-accounts (v1.1) ─────────────────────────────────────────────────
+-- Hosts sign in with an emailed link and request a checkout for each event,
+-- choosing the bank account Flenjo pays their ticket sales into. Buyers still
+-- pay Flenjo's account; the event stays hidden until the team approves it.
+alter table events add column if not exists sales_paused boolean not null default false;
+
+create table if not exists hosts (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  name text not null,
+  brand text not null default '',
+  phone text not null,
+  payout_bank text not null default '',
+  payout_name text not null default '',
+  payout_number text not null default '',
+  created_at timestamptz not null default now()
+);
+create unique index if not exists hosts_email_idx on hosts(lower(email));
+
+create table if not exists listings (
+  event_id uuid primary key references events(id) on delete cascade,
+  host_id uuid not null references hosts(id) on delete cascade,
+  payout_bank text not null,
+  payout_name text not null,
+  payout_number text not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  note text not null default '',
+  paid_out integer not null default 0,         -- naira Flenjo has already sent to the host
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+create index if not exists listings_host_idx on listings(host_id);
+
+alter table hosts enable row level security;     -- no public policies: server only
+alter table listings enable row level security;
+grant all on hosts, listings to service_role;
+
+-- Public bucket for flyers hosts upload.
+insert into storage.buckets (id, name, public) values ('flyers', 'flyers', true)
+on conflict (id) do nothing;
