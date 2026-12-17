@@ -2,7 +2,7 @@ import { config } from "@/lib/config";
 
 /** Public contact for buyers. Set CONTACT_EMAIL in Vercel to change it. */
 export const contactEmail = () => process.env.CONTACT_EMAIL || "flenjo.vibes@gmail.com";
-export const UPDATED = "15 December 2026";
+export const UPDATED = "17 December 2026";
 
 export function Contact() {
   const wa = config.supportWhatsapp();
