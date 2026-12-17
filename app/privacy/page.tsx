@@ -17,6 +17,7 @@ export default function Privacy() {
         <li><b>Order details you give us:</b> your full name, email address and phone or WhatsApp number, the tickets you choose and the amount due.</li>
         <li><b>Payment evidence:</b> the transfer receipt you upload, if you choose to. We never ask for or store your card details, bank login or PIN.</li>
         <li><b>Ticket use:</b> when your QR code is scanned at the door and by which ticket.</li>
+        <li><b>Host accounts:</b> if you host events, your name, brand, email, phone number and the payout bank account you give us, used to run your account, review your events and pay your ticket sales.</li>
         <li><b>Organiser enquiries:</b> if you contact us through the List your event page, the name, contact details and event details you send, used only to discuss selling tickets for your event.</li>
         <li><b>Usage data:</b> pages visited, the website or link that sent you, device and browser type, approximate location (country or city) and actions such as starting checkout. This comes from Google Analytics and Vercel Web Analytics (see section 4).</li>
       </ul>
@@ -35,7 +36,7 @@ export default function Privacy() {
       <h2>3. Who we share it with</h2>
       <ul>
         <li><b>The event organiser:</b> your name and ticket details, so they can manage entry, and contact details if an event changes or is cancelled.</li>
-        <li><b>Service providers who run Flenjo for us:</b> Supabase (database and secure file storage for receipts), Vercel (website hosting and privacy-friendly visit statistics), Brevo (sending ticket emails) and Google (Google Analytics). They may only use your data to provide their service to us.</li>
+        <li><b>Service providers who run Flenjo for us:</b> Supabase (database and secure file storage for receipts), Vercel (website hosting and privacy-friendly visit statistics), Resend (sending ticket and account emails) and Google (Google Analytics). They may only use your data to provide their service to us.</li>
         <li><b>Authorities:</b> when the law requires it, or to protect people&apos;s safety.</li>
       </ul>
       <p>Some of these providers store data outside Nigeria, for example in the European Union or the United States. Where that happens we rely on the safeguards permitted by the Nigeria Data Protection Act, such as the provider&apos;s contractual data protection commitments.</p>
