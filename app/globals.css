@@ -43,3 +43,7 @@ footer{background:var(--plum);color:var(--blush);margin-top:40px}
 .legal a{text-decoration:underline}
 #events{scroll-margin-top:72px}
 html{scroll-behavior:smooth}
+.pill.pending{background:#fff3cc;color:#7a5a00}.pill.approved{background:#dff7e6;color:var(--ok)}.pill.paused{background:#ece4ff;color:#4b2b9a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:14px}.stat b{display:block;font-size:24px;font-family:var(--font-display),Georgia,serif}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.tbl th{color:var(--mut);font-weight:600}
