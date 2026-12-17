@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 type R = { result: "ok" | "used" | "invalid"; message: string; name?: string; type?: string; event?: string };
 const COLORS = { ok: "#0b5d2a", used: "#9a6700", invalid: "#9b1c08" };
 
-export default function Scanner() {
+/** Door scanner. Admin uses /api/admin/checkin; a host passes their own endpoint and dashboard token. */
+export default function Scanner({ endpoint = "/api/admin/checkin", token }: { endpoint?: string; token?: string }) {
   const [res, setRes] = useState<R | null>(null);
   const [manual, setManual] = useState("");
   const busy = useRef(false);
@@ -14,7 +15,7 @@ export default function Scanner() {
     if (busy.current) return;
     if (code === last.current.code && Date.now() - last.current.at < 4000) return; // same code still in view
     busy.current = true; last.current = { code, at: Date.now() };
-    const r = await fetch("/api/admin/checkin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
+    const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, t: token }) });
     setRes(await r.json().catch(() => ({ result: "invalid", message: "Network error, try again" })));
     navigator.vibrate?.(200);
     busy.current = false;
@@ -29,6 +30,7 @@ export default function Scanner() {
         .catch(() => setRes({ result: "invalid", message: "Camera blocked. Allow camera access, or type codes below." }));
     });
     return () => stop?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
