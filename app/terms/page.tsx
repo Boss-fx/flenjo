@@ -59,10 +59,20 @@ export default function Terms() {
       <h2>8. Your data</h2>
       <p>How we handle your details is explained in our <Link href="/privacy">Privacy Policy</Link>.</p>
 
-      <h2>9. Changes to these terms</h2>
+      <h2 id="hosts">9. Hosting an event on Flenjo</h2>
+      <p>If you create a host account and request a checkout, these extra terms apply to you as the host:</p>
+      <ul>
+        <li>You must run the event, or be authorised by whoever does, and everything you tell us about it must be true. We review every request and may decline, pause or remove an event at any time, for example if details are misleading or we receive complaints.</li>
+        <li>Buyers pay Flenjo, and we confirm each payment. We pay your ticket sales (the ticket prices after any Flenjo deals, not the service fee) into the payout account you chose for that event, after the event or on a schedule we agree with you. Make sure that account is in your own or your company&apos;s name and the details are correct; we are not responsible for payments sent to a wrong account you gave us.</li>
+        <li>You are responsible for the event itself, including refunds owed to buyers if it is cancelled, moved or materially changed. We may hold back payouts to cover refunds and disputes.</li>
+        <li>Use your guest list only to run the event. Do not share it or use it for marketing without the buyer&apos;s permission.</li>
+        <li>Keep your sign-in emails private. Anyone with access to your email can sign in to your host account.</li>
+      </ul>
+
+      <h2>10. Changes to these terms</h2>
       <p>We may update these terms. The version shown when you place an order is the one that applies to that order.</p>
 
-      <h2>10. Law and contact</h2>
+      <h2>11. Law and contact</h2>
       <p>These terms are governed by the laws of the Federal Republic of Nigeria. For questions, problems with an order or refund requests, <Contact />. Please include your order reference.</p>
     </LegalPage>
   );
