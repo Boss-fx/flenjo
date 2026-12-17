@@ -10,7 +10,7 @@ export function db(): SupabaseClient {
 }
 
 export type TicketType = { id: string; event_id: string; name: string; price: number; quantity: number; sold: number; sort: number };
-export type EventRow = { id: string; slug: string; title: string; description: string; venue: string; city: string; category: string; starts_at: string; published: boolean; image_url: string | null; source_url: string | null };
+export type EventRow = { id: string; slug: string; title: string; description: string; venue: string; city: string; category: string; starts_at: string; published: boolean; image_url: string | null; source_url: string | null; sales_paused?: boolean };
 /** One ticket line. event_id/event_title are set on every new line; older orders only have the order's own event_id. */
 export type OrderItem = { ticket_type_id: string; name: string; price: number; qty: number; event_id?: string; event_title?: string };
 export type OrderRow = {
@@ -24,3 +24,14 @@ export type TicketRow = { id: string; code: string; order_id: string; event_id: 
 export async function expireStale() {
   await db().rpc("expire_stale_orders", { p_minutes: config.holdMinutes() });
 }
+
+/** A host sub-account. Hosts sign in with an emailed link; payout_* is their default payout account. */
+export type HostRow = {
+  id: string; email: string; name: string; brand: string; phone: string;
+  payout_bank: string; payout_name: string; payout_number: string; created_at: string;
+};
+/** A host's checkout for one event: who runs it and which account Flenjo pays its ticket sales into. */
+export type ListingRow = {
+  event_id: string; host_id: string; payout_bank: string; payout_name: string; payout_number: string;
+  status: "pending" | "approved" | "rejected"; note: string; paid_out: number; created_at: string; decided_at: string | null;
+};
