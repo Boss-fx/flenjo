@@ -128,6 +128,8 @@ export function AccountForm({ host }: { host: { name: string; brand: string; pho
       <b style={{ marginTop: 8 }}>Default payout account</b>
       <p className="small mut" style={{ margin: 0 }}>Where Flenjo pays your ticket sales. New checkout requests start with this account; events you&apos;ve already requested keep the account you chose for them.</p>
       <PayoutFields bank={host.payout_bank} name={host.payout_name} number={host.payout_number} />
+      <b style={{ marginTop: 8 }}>Change password</b>
+      <label>New password (leave blank to keep your current one)<input name="new_password" type="password" minLength={8} autoComplete="new-password" /></label>
       {msg && <p className={msg === "Saved." ? "small" : "err"} style={msg === "Saved." ? { color: "var(--ok)" } : undefined}>{msg}</p>}
       <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
     </form>
