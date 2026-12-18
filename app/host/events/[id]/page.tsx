@@ -5,6 +5,7 @@ import { hostEvent, hostStats, maskedAccount } from "@/lib/hosts";
 import { expireStale } from "@/lib/db";
 import { config } from "@/lib/config";
 import { naira, when } from "@/lib/util";
+import { CATEGORIES } from "@/lib/categories";
 import { CopyLink, EditEvent, HostNav, PauseButton } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -42,13 +43,14 @@ export default async function HostEvent({ params, searchParams }: { params: Prom
       </div>
 
       {l.status === "rejected" && <div className="panel"><b>We couldn&apos;t approve this event.</b>{l.note && <p style={{ margin: "6px 0 0" }}>{l.note}</p>}<p className="mut" style={{ margin: "6px 0 0" }}>Reply to our email or message us and we&apos;ll help you get it right.</p></div>}
-      {l.status === "pending" && <div className="panel"><b>We&apos;re reviewing your event.</b><p className="mut" style={{ margin: "6px 0 0" }}>Your checkout link is ready below and starts selling as soon as we approve it. You can still edit the description and flyer.</p></div>}
+      {l.status === "pending" && <div className="panel"><b>We&apos;re reviewing your event.</b><p className="mut" style={{ margin: "6px 0 0" }}>Your checkout link is ready below and starts selling as soon as we approve it. Meanwhile you can change anything about your event below.</p></div>}
 
       <div className="panel" style={{ display: "grid", gap: 10 }}>
         <b>Your checkout link</b>
         <code style={{ wordBreak: "break-all", fontSize: 15 }}>{link}</code>
         <div className="row">
           <CopyLink url={link} />
+          <a className="btn ghost" href="#edit">Edit event</a>
           {live && <a className="btn ghost" href={wa} target="_blank" rel="noreferrer">Share on WhatsApp</a>}
           {live && <a className="btn ghost" href={link} target="_blank" rel="noreferrer">Open checkout page</a>}
           {live && !ended && <PauseButton id={e.id} paused={!!e.sales_paused} />}
@@ -96,7 +98,12 @@ export default async function HostEvent({ params, searchParams }: { params: Prom
         )}
       </div>
 
-      <EditEvent id={e.id} description={e.description} hasFlyer={!!e.image_url} />
+      <EditEvent categories={CATEGORIES} ev={{
+        id: e.id, title: e.title, venue: e.venue, city: e.city, category: e.category, description: e.description, hasFlyer: !!e.image_url, live,
+        // Lagos is UTC+1 all year, so shifting by an hour gives the local date and time.
+        date: new Date(new Date(e.starts_at).getTime() + 3600e3).toISOString().slice(0, 10), time: new Date(new Date(e.starts_at).getTime() + 3600e3).toISOString().slice(11, 16),
+        tiers: [...e.ticket_types].sort((a, b) => a.sort - b.sort).map((t) => ({ id: t.id, name: t.name, price: t.price, quantity: t.quantity, sold: t.sold })),
+      }} />
     </div></main>
   );
 }
