@@ -50,21 +50,61 @@ export function PauseButton({ id, paused }: { id: string; paused: boolean }) {
   }}>{paused ? "Resume sales" : "Pause sales"}</button>;
 }
 
-export function EditEvent({ id, description, hasFlyer }: { id: string; description: string; hasFlyer: boolean }) {
+export type EditableEvent = {
+  id: string; title: string; date: string; time: string; venue: string; city: string; category: string; description: string; hasFlyer: boolean; live: boolean;
+  tiers: { id: string; name: string; price: number; quantity: number; sold: number }[];
+};
+type TierRow = { id?: string; name: string; price: string; quantity: string; sold: number };
+
+/** Everything a host can change on their own event, no approval needed. */
+export function EditEvent({ ev, categories }: { ev: EditableEvent; categories: string[] }) {
   const r = useRouter(); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  const [tiers, setTiers] = useState<TierRow[]>(ev.tiers.map((t) => ({ id: t.id, name: t.name, price: String(t.price), quantity: String(t.quantity), sold: t.sold })));
+  const set = (i: number, k: "name" | "price" | "quantity", v: string) => setTiers((t) => t.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   return (
-    <form className="panel" style={{ display: "grid", gap: 12 }} onSubmit={async (ev) => {
-      ev.preventDefault(); setBusy(true); setMsg("");
-      const f = new FormData(ev.currentTarget); f.set("action", "edit");
-      const err = await post(`/api/host/events/${id}`, f); setBusy(false);
-      setMsg(err || "Saved."); if (!err) r.refresh();
+    <form className="panel" id="edit" style={{ display: "grid", gap: 12, scrollMarginTop: 80 }} onSubmit={async (e) => {
+      e.preventDefault(); setMsg("");
+      const f = new FormData(e.currentTarget);
+      const moved = f.get("date") !== ev.date || f.get("time") !== ev.time || f.get("venue") !== ev.venue || f.get("city") !== ev.city;
+      if (moved && ev.live && ev.tiers.some((t) => t.sold > 0) && !confirm("You're changing the date, time or venue. Everyone who already has a ticket will get an email about it. Continue?")) return;
+      setBusy(true);
+      f.set("action", "edit");
+      f.set("tiers", JSON.stringify(tiers.map((t) => ({ id: t.id, name: t.name, price: Number(t.price || 0), quantity: Number(t.quantity || 0) }))));
+      const res = await fetch(`/api/host/events/${ev.id}`, { method: "POST", body: f }).catch(() => null);
+      const j = res ? await res.json().catch(() => ({})) : {};
+      setBusy(false);
+      if (!res?.ok) { setMsg(j.error || "Something went wrong. Try again."); return; }
+      setMsg(j.notified ? `Saved. We emailed ${j.notified} ticket holder${j.notified === 1 ? "" : "s"} about the change.` : "Saved.");
+      r.refresh();
     }}>
-      <b>Edit event page</b>
-      <label>Description<textarea name="description" rows={5} defaultValue={description} maxLength={3000} /></label>
-      <label>{hasFlyer ? "Replace flyer" : "Add your flyer"} (JPG, PNG or WebP, under 4 MB)<input type="file" name="flyer" accept="image/jpeg,image/png,image/webp" /></label>
-      {hasFlyer && <label className="row" style={{ gap: 8 }}><input type="checkbox" name="remove_flyer" style={{ width: "auto" }} /> Remove my flyer and use the Flenjo cover</label>}
-      <p className="small mut" style={{ margin: 0 }}>To change the date, venue, prices or ticket numbers, message the Flenjo team so buyers who already paid are looked after.</p>
-      {msg && <p className={msg === "Saved." ? "small" : "err"} style={msg === "Saved." ? { color: "var(--ok)" } : undefined}>{msg}</p>}
+      <b style={{ fontSize: 18 }}>Edit your event</b>
+      <p className="small mut" style={{ margin: 0 }}>Changes go live straight away. If you change the date, time or venue, everyone who already has a ticket gets an email.</p>
+      <label>Event name<input name="title" required maxLength={120} defaultValue={ev.title} /></label>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
+        <label>Date<input name="date" type="date" required defaultValue={ev.date} /></label>
+        <label>Start time (Lagos)<input name="time" type="time" required defaultValue={ev.time} /></label>
+        <label>Category<select name="category" defaultValue={ev.category}>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
+      </div>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+        <label>Venue<input name="venue" required maxLength={120} defaultValue={ev.venue} /></label>
+        <label>City<input name="city" required maxLength={60} defaultValue={ev.city} /></label>
+      </div>
+      <label>Description<textarea name="description" rows={5} defaultValue={ev.description} maxLength={3000} /></label>
+      <label>{ev.hasFlyer ? "Replace flyer" : "Add your flyer"} (JPG, PNG or WebP, under 4 MB)<input type="file" name="flyer" accept="image/jpeg,image/png,image/webp" /></label>
+      {ev.hasFlyer && <label className="row" style={{ gap: 8 }}><input type="checkbox" name="remove_flyer" style={{ width: "auto" }} /> Remove my flyer and use the Flenjo cover</label>}
+
+      <b style={{ marginTop: 6 }}>Tickets</b>
+      {tiers.map((t, i) => (
+        <div key={t.id || `new-${i}`} style={{ display: "grid", gap: 8, gridTemplateColumns: "2fr 1fr 1fr auto", alignItems: "end" }}>
+          <label>Ticket name<input value={t.name} onChange={(e) => set(i, "name", e.target.value)} required maxLength={40} /></label>
+          <label>Price ₦<input value={t.price} onChange={(e) => set(i, "price", e.target.value.replace(/\D/g, ""))} required inputMode="numeric" /></label>
+          <label>How many{t.sold > 0 && <span className="small mut"> ({t.sold} sold)</span>}<input value={t.quantity} onChange={(e) => set(i, "quantity", e.target.value.replace(/\D/g, ""))} required inputMode="numeric" /></label>
+          {t.sold === 0 && tiers.length > 1 ? <button type="button" className="btn ghost" onClick={() => setTiers((x) => x.filter((_, j) => j !== i))} aria-label={`Remove ${t.name || "ticket type"}`}>✕</button> : <span />}
+        </div>
+      ))}
+      {tiers.length < 12 && <div><button type="button" className="btn ghost" onClick={() => setTiers((x) => [...x, { name: "", price: "", quantity: "", sold: 0 }])}>Add a ticket type</button></div>}
+      <p className="small mut" style={{ margin: 0 }}>New prices apply to new orders; buyers who already paid keep their tickets. To stop selling a ticket type, set &ldquo;How many&rdquo; to the number already sold. Payments and your payout stay with Flenjo.</p>
+      {msg && <p className={msg.startsWith("Saved") ? "small" : "err"} style={msg.startsWith("Saved") ? { color: "var(--ok)" } : undefined}>{msg}</p>}
       <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
     </form>
   );
