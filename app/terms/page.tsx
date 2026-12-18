@@ -64,6 +64,7 @@ export default function Terms() {
       <ul>
         <li>You must run the event, or be authorised by whoever does, and everything you tell us about it must be true. We review every request and may decline, pause or remove an event at any time, for example if details are misleading or we receive complaints.</li>
         <li>Buyers pay Flenjo, and we confirm each payment. We pay your ticket sales (the ticket prices after any Flenjo deals, not the service fee) into the payout account you chose for that event, after the event or on a schedule we agree with you. Make sure that account is in your own or your company&apos;s name and the details are correct; we are not responsible for payments sent to a wrong account you gave us.</li>
+        <li>Once your event is approved, you manage it yourself: details, flyer, ticket types, prices and quantities. Price changes apply to new orders only, and you can&apos;t reduce a ticket type below the number already sold. When you change the date, time or venue, we email everyone who already has a ticket.</li>
         <li>You are responsible for the event itself, including refunds owed to buyers if it is cancelled, moved or materially changed. We may hold back payouts to cover refunds and disputes.</li>
         <li>Use your guest list only to run the event. Do not share it or use it for marketing without the buyer&apos;s permission.</li>
         <li>Keep your sign-in emails private. Anyone with access to your email can sign in to your host account.</li>
