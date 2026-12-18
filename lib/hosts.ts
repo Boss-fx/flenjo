@@ -74,6 +74,74 @@ export async function emailDecision(h: HostRow, l: ListingRow, e: EventRow) {
   });
 }
 
+/** Buyers of an event (confirmed orders only), one entry per email. */
+async function buyersOf(eventId: string) {
+  const s = db();
+  const [{ data: a }, { data: b }] = await Promise.all([
+    s.from("orders").select("*").eq("status", "confirmed").contains("items", [{ event_id: eventId }]).returns<OrderRow[]>(),
+    s.from("orders").select("*").eq("status", "confirmed").eq("event_id", eventId).returns<OrderRow[]>(),
+  ]);
+  const seen = new Map<string, OrderRow>();
+  for (const o of [...(a || []), ...(b || [])]) if (!seen.has(o.email)) seen.set(o.email, o);
+  return [...seen.values()];
+}
+
+/** Sends many emails through Resend's batch endpoint (100 per call), falling back to one by one. */
+async function sendMany(msgs: { to: string; toName: string; subject: string; html: string; replyTo?: string }[]) {
+  const key = config.resendKey();
+  if (!key) { for (const m of msgs) await sendEmail(m); return msgs.length; }
+  let sent = 0;
+  for (let i = 0; i < msgs.length; i += 100) {
+    const chunk = msgs.slice(i, i + 100);
+    const res = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify(chunk.map((m) => ({ from: config.resendFrom(), to: [m.to], reply_to: m.replyTo || config.replyTo(), subject: m.subject, html: m.html }))),
+    }).catch(() => null);
+    if (res?.ok) sent += chunk.length; else console.error("resend batch failed", res?.status, await res?.text().catch(() => ""));
+  }
+  return sent;
+}
+
+/**
+ * After a host edits an event: buyers with tickets hear about a new date, time or venue,
+ * and the Flenjo team gets a note of every change to a live event. Returns how many buyers were emailed.
+ */
+export async function emailEventChanged(h: HostRow, l: ListingRow, before: EventRow & { ticket_types: TicketType[] }, after: EventRow & { ticket_types: TicketType[] }) {
+  const changes: string[] = [];
+  const diff = (label: string, a: string, b: string) => { if (a !== b) changes.push(`${label}: ${a || "(none)"} → ${b || "(none)"}`); };
+  diff("Name", before.title, after.title);
+  diff("When", when(before.starts_at), when(after.starts_at));
+  diff("Venue", `${before.venue}, ${before.city}`, `${after.venue}, ${after.city}`);
+  diff("Category", before.category, after.category);
+  if (before.description !== after.description) changes.push("Description updated");
+  if (before.image_url !== after.image_url) changes.push(after.image_url ? "New flyer" : "Flyer removed (Flenjo cover shown)");
+  const tierText = (t: TicketType[]) => [...t].sort((x, y) => x.sort - y.sort).map((x) => `${x.name} ${naira(x.price)} × ${x.quantity}`).join(", ");
+  diff("Tickets", tierText(before.ticket_types), tierText(after.ticket_types));
+  if (!changes.length) return 0;
+
+  let notified = 0;
+  const logistics = before.starts_at !== after.starts_at || before.venue !== after.venue || before.city !== after.city;
+  if (logistics && l.status === "approved") {
+    const buyers = await buyersOf(after.id);
+    notified = await sendMany(buyers.map((o) => ({
+      to: o.email, toName: o.buyer_name, subject: `Update: ${after.title} has changed`,
+      html: emailFrame(`<p>Hi ${first(o.buyer_name)}, the host has updated <b>${esc(after.title)}</b>.</p>
+<p><b>When:</b> ${esc(when(after.starts_at))}<br><b>Where:</b> ${esc(after.venue)}, ${esc(after.city)}</p>
+${before.starts_at !== after.starts_at ? `<p style="color:#7a5566">Was: ${esc(when(before.starts_at))}</p>` : ""}${before.venue !== after.venue || before.city !== after.city ? `<p style="color:#7a5566">Was: ${esc(before.venue)}, ${esc(before.city)}</p>` : ""}
+<p>Your tickets are still valid. Can't make the new date or place? Reply within 7 days and we'll help, as our Terms explain.</p>
+${button(`${site()}/order/${o.ref}?t=${o.view_token}`, "View my tickets")}`),
+    })));
+  }
+  if (l.status === "approved") {
+    await sendEmail({
+      to: teamEmail(), toName: "Flenjo team", replyTo: h.email, subject: `Host edited: ${after.title}`,
+      html: emailFrame(`<p><b>${esc(h.brand || h.name)}</b> changed a live event.</p><ul>${changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+${notified ? `<p>${notified} ticket holder${notified === 1 ? " was" : "s were"} emailed about the new date or venue.</p>` : ""}${button(`${site()}/e/${after.slug}`, "View event page")}`),
+    });
+  }
+  return notified;
+}
+
 export type HostStats = {
   types: { id: string; name: string; price: number; quantity: number; confirmed: number; held: number; left: number }[];
   revenue: number; confirmedTickets: number; pendingOrders: number; checkedIn: number;
