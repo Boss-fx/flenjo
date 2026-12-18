@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["Create your host account", "Free, with no password: we email you a sign-in link. Add the bank account you want your ticket sales paid into."],
+  ["Create your host account", "Free: sign up with your email and a password. Add the bank account you want your ticket sales paid into."],
   ["Request a checkout", "Add your event, ticket types and flyer. We review it, usually within a day, and your checkout page goes live. No flyer? We make you a Flenjo cover sized for the event page, Instagram and link previews."],
   ["Buyers pay by bank transfer", "No card needed. Tickets are held while the buyer transfers; each payment is checked against the bank alert before tickets are issued."],
   ["Guests get QR tickets", "Confirmed buyers get their QR tickets by email, and can find them again any time with Find my tickets."],
@@ -33,7 +33,7 @@ export default async function Partner() {
         <span className="small" style={{ letterSpacing: 2, opacity: 0.85 }}>FOR ORGANISERS</span>
         <h1>List your event on <em style={{ fontWeight: 500 }}>Flenjo</em></h1>
         <p style={{ fontSize: 18, maxWidth: "36em", opacity: 0.9 }}>Concerts, parties, comedy, owambes and rooftop nights. We sell your tickets, check every payment and get guests through the door fast.</p>
-        <div className="row"><Link href="/host?new=1" className="btn gold">Create host account</Link><Link href="/host" className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }}>Host sign in</Link>{wa && <a className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }} href={`https://wa.me/${wa}?text=${encodeURIComponent("Hi Flenjo, I'd like to sell tickets for my event.")}`}>Chat on WhatsApp</a>}</div>
+        <div className="row"><Link href="/host" className="btn gold">Create host account</Link><Link href="/host?signin=1" className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }}>Host sign in</Link>{wa && <a className="btn ghost" style={{ color: "#fbeeea", borderColor: "rgba(251,238,234,.4)" }} href={`https://wa.me/${wa}?text=${encodeURIComponent("Hi Flenjo, I'd like to sell tickets for my event.")}`}>Chat on WhatsApp</a>}</div>
       </div></section>
 
       <section className="band"><div className="wrap" style={{ display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
@@ -62,7 +62,7 @@ export default async function Partner() {
 
       <section className="band" id="apply" style={{ background: "var(--soft)", scrollMarginTop: 72 }}><div className="wrap" style={{ maxWidth: 640, display: "block" }}>
         <h2 style={{ fontSize: 30 }}>Questions first?</h2>
-        <p className="mut">Ready to go? <Link href="/host?new=1">Create your host account</Link> and request a checkout. Want to talk it through, or need help with a big event? Send us a message and we&apos;ll get back to you, usually within a day.</p>
+        <p className="mut">Ready to go? <Link href="/host">Create your host account</Link> and request a checkout. Want to talk it through, or need help with a big event? Send us a message and we&apos;ll get back to you, usually within a day.</p>
         <PartnerForm />
         <p className="small mut" style={{ marginTop: 16 }}>By sending this you agree we can contact you about your event. See our <Link href="/privacy">Privacy Policy</Link>.</p>
       </div></section>
