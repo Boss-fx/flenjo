@@ -18,7 +18,8 @@ Built with Next.js (App Router), Supabase (database and receipt storage) and Res
 **For hosts** (`/host`)
 - Host sub-accounts with emailed one-tap sign-in (no passwords) and a default payout account.
 - **Request a checkout**: event details, ticket types, flyer upload and the bank account Flenjo pays that event's ticket sales into. Events go live when the team approves them.
-- Event dashboard: checkout link and covers to share, live ticket sales, orders, payout due, the guest list (download as a spreadsheet file), pause/resume sales, edit description and flyer, and a door scanner that only admits that event's tickets.
+- Event dashboard: checkout link and covers to share, live ticket sales, orders, payout due, the guest list (download as a spreadsheet file), pause/resume sales, and a door scanner that only admits that event's tickets.
+- Hosts edit everything themselves, no approval needed: name, date, time, venue, category, description, flyer, ticket types, prices and quantities (never below what's sold; price changes apply to new orders). A new date, time or venue is emailed to every ticket holder, and the team gets a note of each change to a live event.
 - Buyers still pay Flenjo's account and the team still confirms every payment; the service fee is Flenjo's and ticket sales are paid out to the host.
 
 **For the Flenjo team**
