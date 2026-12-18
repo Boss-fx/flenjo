@@ -12,7 +12,7 @@ export default async function HostAccount() {
     <main className="band"><div className="wrap" style={{ maxWidth: 760 }}>
       <HostNav here="/host/account" brand={host.brand || host.name} />
       <h1 style={{ fontSize: 30, marginBottom: 12 }}>Account</h1>
-      <AccountForm host={host} />
+      <AccountForm host={{ name: host.name, brand: host.brand, phone: host.phone, email: host.email, payout_bank: host.payout_bank, payout_name: host.payout_name, payout_number: host.payout_number }} />
     </div></main>
   );
 }
