@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <nav className="top"><div className="wrap">
           <Link href="/" aria-label="Flenjo home"><Logo /></Link>
-          <FindEvents />
+          <div className="acts"><Link href="/host" className="btn ghost">Host event</Link><FindEvents /></div>
         </div></nav>
         {children}
         <footer className="band"><div className="wrap row between">
