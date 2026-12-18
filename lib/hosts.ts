@@ -32,12 +32,12 @@ export async function hostEvent(host: HostRow, eventId: string) {
   return e ? { listing: l, event: e } : null;
 }
 
-export async function emailSignIn(h: Pick<HostRow, "id" | "email" | "name">, isNew: boolean) {
+/** Only sent when a host asks for it: a one-tap link that signs them in so they can set a new password. */
+export async function emailPasswordReset(h: Pick<HostRow, "id" | "email" | "name">) {
   return sendEmail({
-    to: h.email, toName: h.name, subject: isNew ? "Welcome to Flenjo for hosts" : "Your Flenjo host sign-in link",
-    html: emailFrame(`<p>Hi ${first(h.name)}, ${isNew ? "your Flenjo host account is ready." : "here's your sign-in link."}</p>
-<p>Tap below to sign in. The link works for 30 minutes; after that, ask for a new one at ${site()}/host</p>${button(signInLink(h.id), "Sign in to my host account")}
-<p style="font-size:12px;color:#7a5566">Didn't ask for this? You can ignore this email.</p>`),
+    to: h.email, toName: h.name, subject: "Reset your Flenjo host password",
+    html: emailFrame(`<p>Hi ${first(h.name)}, tap below to sign in and choose a new password. The link works for 30 minutes.</p>${button(signInLink(h.id, "/host/account"), "Set a new password")}
+<p style="font-size:12px;color:#7a5566">Didn't ask for this? You can ignore this email; your password hasn't changed.</p>`),
   });
 }
 
