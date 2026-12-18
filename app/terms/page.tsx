@@ -67,7 +67,7 @@ export default function Terms() {
         <li>Once your event is approved, you manage it yourself: details, flyer, ticket types, prices and quantities. Price changes apply to new orders only, and you can&apos;t reduce a ticket type below the number already sold. When you change the date, time or venue, we email everyone who already has a ticket.</li>
         <li>You are responsible for the event itself, including refunds owed to buyers if it is cancelled, moved or materially changed. We may hold back payouts to cover refunds and disputes.</li>
         <li>Use your guest list only to run the event. Do not share it or use it for marketing without the buyer&apos;s permission.</li>
-        <li>Keep your sign-in emails private. Anyone with access to your email can sign in to your host account.</li>
+        <li>Keep your password private. Anyone with your password, or access to your email (which can reset it), can sign in to your host account.</li>
       </ul>
 
       <h2>10. Changes to these terms</h2>
