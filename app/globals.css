@@ -10,6 +10,7 @@ a{color:inherit}
 nav.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
 nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
 nav.top a{text-decoration:none}
+nav.top .acts{display:flex;gap:8px}@media (max-width:420px){nav.top .acts .btn{padding:0 12px;min-height:40px;font-size:14px}nav.top .logo{font-size:24px}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--berry);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.gold{background:var(--gold);color:#2a0f1f}
