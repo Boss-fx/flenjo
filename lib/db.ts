@@ -28,7 +28,7 @@ export async function expireStale() {
 /** A host sub-account. Hosts sign in with an emailed link; payout_* is their default payout account. */
 export type HostRow = {
   id: string; email: string; name: string; brand: string; phone: string;
-  payout_bank: string; payout_name: string; payout_number: string; created_at: string;
+  payout_bank: string; payout_name: string; payout_number: string; created_at: string; password_hash?: string;
 };
 /** A host's checkout for one event: who runs it and which account Flenjo pays its ticket sales into. */
 export type ListingRow = {
