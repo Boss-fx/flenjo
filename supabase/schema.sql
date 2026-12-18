@@ -150,6 +150,7 @@ create table if not exists hosts (
   created_at timestamptz not null default now()
 );
 create unique index if not exists hosts_email_idx on hosts(lower(email));
+alter table hosts add column if not exists password_hash text not null default '';
 
 create table if not exists listings (
   event_id uuid primary key references events(id) on delete cascade,
