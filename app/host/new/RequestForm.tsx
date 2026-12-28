@@ -57,7 +57,7 @@ export default function RequestForm({ payout, feePercent, feeFlat }: { payout: {
           </div>
         ))}
         {tiers.length < 8 && <div><button type="button" className="btn ghost" onClick={() => setTiers((x) => [...x, { name: "", price: "", quantity: "" }])}>Add another ticket type</button></div>}
-        <p className="small mut" style={{ margin: 0 }}>If you sell out: <b>{naira(potential)}</b> in ticket sales, paid to you. Buyers pay a separate service fee to Flenjo ({feePercent}% + {naira(feeFlat)} per ticket), so your prices stay as you set them.</p>
+        <p className="small mut" style={{ margin: 0 }}>If you sell out: <b>{naira(potential)}</b> in ticket sales, paid to you. Buyers pay a separate service fee to Flenjo ({feePercent > 0 ? `${feePercent}% + ${naira(feeFlat)}` : naira(feeFlat)} per ticket), so your prices stay as you set them.</p>
       </div>
 
       <div className="panel" style={{ display: "grid", gap: 12 }}>

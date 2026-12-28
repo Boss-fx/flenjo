@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db, EventRow } from "@/lib/db";
 import { config } from "@/lib/config";
-import { naira } from "@/lib/util";
+import { feeLabel } from "@/lib/util";
 import PartnerForm from "./PartnerForm";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +54,7 @@ export default async function Partner() {
           ) : <p className="mut">Every event without a flyer gets a Flenjo cover with its title, date, venue and starting price.</p>}
           <div className="panel">
             <b>What buyers pay</b>
-            <p className="mut" style={{ margin: "6px 0 0" }}>Your ticket price, plus a service fee of {config.feePercent()}% + {naira(config.feeFlat())} per ticket that the buyer pays at checkout. Your ticket sales are yours; the service fee is how Flenjo is paid.</p>
+            <p className="mut" style={{ margin: "6px 0 0" }}>Your ticket price, plus a Flenjo service fee of {feeLabel(config.feePercent(), config.feeFlat())} that the buyer pays at checkout. Your ticket sales are yours; the service fee is how Flenjo is paid.</p>
             {config.multiEventPercent() > 0 && <p className="mut" style={{ margin: "8px 0 0" }}>Buyers who add another upcoming event to the same payment get {config.multiEventPercent()}% off, so fans of other Flenjo events discover yours.</p>}
           </div>
         </div>

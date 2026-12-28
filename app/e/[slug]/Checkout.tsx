@@ -67,7 +67,8 @@ export default function Checkout({ eventId, eventName, types, extras = [], feePe
     </div>
   );
 
-  const deal = !paid ? null : multiPct && pct === multiPct
+  const dealsOn = bundlePercent > 0 || (multiEventPercent > 0 && extrasOpen.length > 0);
+  const deal = !paid || (!dealsOn && !pct) ? null : multiPct && pct === multiPct
     ? <b>Multi-event deal applied: {multiEventPercent}% off your tickets.</b>
     : pct
       ? <><b>Bundle deal applied: {bundlePercent}% off.</b>{extrasOpen.length > 0 && multiEventPercent > bundlePercent && <> Add tickets for another upcoming event below to get {multiEventPercent}% off.</>}</>

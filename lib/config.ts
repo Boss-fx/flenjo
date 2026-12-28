@@ -11,11 +11,14 @@ export const config = {
   supabaseUrl: () => cleanKey(process.env.SUPABASE_URL || need("NEXT_PUBLIC_SUPABASE_URL")),
   serviceKey: () => cleanKey(need("SUPABASE_SERVICE_ROLE_KEY")),
   bank: () => ({ bank: need("BANK_NAME"), name: need("BANK_ACCOUNT_NAME"), number: cleanKey(need("BANK_ACCOUNT_NUMBER")) }),
-  feePercent: () => Number(process.env.FEE_PERCENT ?? 3.5),
-  feeFlat: () => Number(process.env.FEE_FLAT_NAIRA ?? 100),
-  bundlePercent: () => Number(process.env.BUNDLE_DISCOUNT_PERCENT ?? 2),
+  // Service fee the buyer pays per ticket, on top of the ticket price. Flat ₦500 per ticket, no percentage.
+  // (Older FEE_PERCENT / FEE_FLAT_NAIRA variables are ignored on purpose.)
+  feePercent: () => Number(process.env.SERVICE_FEE_PERCENT ?? 0),
+  feeFlat: () => Number(process.env.SERVICE_FEE_PER_TICKET ?? 500),
+  // Deals are off: tickets sell at the organiser's price. Set these to a number above 0 to run a promotion again.
+  bundlePercent: () => Number(process.env.PROMO_BUNDLE_PERCENT ?? 0),
   bundleMinQty: () => Number(process.env.BUNDLE_MIN_TICKETS ?? 2),
-  multiEventPercent: () => Number(process.env.MULTI_EVENT_DISCOUNT_PERCENT ?? 5),
+  multiEventPercent: () => Number(process.env.PROMO_MULTI_EVENT_PERCENT ?? 0),
   holdMinutes: () => Number(process.env.HOLD_MINUTES ?? 30),
   maxTicketsPerOrder: () => Number(process.env.MAX_TICKETS_PER_ORDER ?? 10),
   maxOpenOrders: () => Number(process.env.MAX_OPEN_ORDERS ?? 2),

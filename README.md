@@ -11,7 +11,7 @@ Built with Next.js (App Router), Supabase (database and receipt storage) and Res
 **For buyers**
 - Event pages with the organiser's flyer, or an automatic **Flenjo cover** (title, date, venue, price) when there isn't one.
 - Checkout by bank transfer: tickets are **held** while the buyer transfers, with the exact amount and an order reference to put in the narration.
-- **Deals**: 2% off for 2+ tickets in one payment, or 5% off when one payment covers 2+ different upcoming events. Only the larger applies; both are configurable.
+- **Pricing**: tickets sell at the organiser's price. Buyers pay a flat ₦500 Flenjo service fee per ticket (`SERVICE_FEE_PER_TICKET`). Deals are off by default and can be switched back on with `PROMO_BUNDLE_PERCENT` / `PROMO_MULTI_EVENT_PERCENT`.
 - QR tickets by email (one QR per ticket) and on the private order page.
 - **Find my tickets** (`/tickets`): a buyer enters their email and gets their order links again.
 
@@ -60,8 +60,8 @@ The free plan sends 3,000 emails a month (100 a day). Brevo still works as a fal
    - `SITE_URL`, `NEXT_PUBLIC_SITE_URL`: your address, e.g. `https://www.flenjo.live`
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
    - `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`
-   - `FEE_PERCENT`, `FEE_FLAT_NAIRA`, `HOLD_MINUTES`
-   - `BUNDLE_DISCOUNT_PERCENT`, `BUNDLE_MIN_TICKETS`, `MULTI_EVENT_DISCOUNT_PERCENT`
+   - `HOLD_MINUTES`
+   - `SERVICE_FEE_PER_TICKET` (500), `SERVICE_FEE_PERCENT` (0), `PROMO_BUNDLE_PERCENT` (0), `BUNDLE_MIN_TICKETS`, `PROMO_MULTI_EVENT_PERCENT` (0)
    - `MAX_TICKETS_PER_ORDER`, `MAX_OPEN_ORDERS`
    - `ADMIN_PASSWORD` (strong), `SESSION_SECRET` (long random string)
    - `RESEND_API_KEY`, `RESEND_FROM` (e.g. `Flenjo <tickets@flenjo.live>`), `REPLY_TO_EMAIL`, `CONTACT_EMAIL`, `SUPPORT_WHATSAPP` (234… format)

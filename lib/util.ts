@@ -15,6 +15,11 @@ export const when = (iso: string) =>
 export function slugify(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "event";
 }
+/** How the service fee reads to people: "₦500 per ticket", or "3% + ₦100 per ticket" if a percentage is set. */
+export function feeLabel(percent: number, flat: number) {
+  const f = "₦" + flat.toLocaleString("en-NG");
+  return percent > 0 ? `${percent}% + ${f} per ticket` : `${f} per ticket`;
+}
 export function fees(subtotal: number, qty: number, percent: number, flat: number) {
   if (subtotal === 0) return 0;
   return Math.round((subtotal * percent) / 100 + flat * qty);
